@@ -8,6 +8,28 @@
     <span class="order-count payment-tag">{{ filteredOrders().length }} orders</span>
   </header>
 
+  @if (requiresActiveShift()) {
+    <div class="subtitle" role="status">
+      <span>
+        @if (loadingShift()) {
+          Checking shift status…
+        } @else if (shiftActive()) {
+          Shift active
+        } @else {
+          No active shift. Start a shift before initiating a return.
+        }
+        @if (shiftError()) {
+          <span role="alert">{{ shiftError() }}</span>
+        }
+      </span>
+      @if (shiftError()) {
+        <button type="button" class="details-button" (click)="refreshShiftStatus()">
+          Refresh shift
+        </button>
+      }
+    </div>
+  }
+
   <section class="orders-panel" aria-label="Order history">
     <div class="toolbar">
       <label class="search-field">
@@ -86,6 +108,7 @@
               <th>Date &amp; time</th>
               <th>Payment</th>
               <th class="amount-cell">Total</th>
+              <th>Refund status</th>
               <th><span class="visually-hidden">Actions</span></th>
             </tr>
           </thead>
@@ -106,6 +129,11 @@
                   </span>
                 </td>
                 <td class="amount-cell">{{ order.totalAmount | currency: 'EUR' }}</td>
+                <td>
+                  <span class="payment-tag" [class.refunded]="isRefunded(order)">
+                    {{ isRefunded(order) ? 'Refunded' : 'Not refunded' }}
+                  </span>
+                </td>
                 <td class="action-cell">
                   <button
                     hlmBtn
@@ -175,6 +203,10 @@
               <dd>
                 <strong>{{ order.totalAmount | currency: 'EUR' }}</strong>
               </dd>
+            </div>
+            <div>
+              <dt>Refund status</dt>
+              <dd>{{ isRefunded(order) ? 'Refunded' : 'Not refunded' }}</dd>
             </div>
           </dl>
         </section>
@@ -251,15 +283,16 @@
       </section>
 
       <footer class="modal-actions">
-        @if (canInitiateReturn()) {
+        @if (canAccessRefunds()) {
           <button
             hlmBtn
             variant="destructive"
             type="button"
             class="secondary-button"
+            [disabled]="!canInitiateReturn() || isRefunded(order)"
             (click)="initiateReturn()"
           >
-            Initiate return
+            {{ isRefunded(order) ? 'Already refunded' : 'Initiate return' }}
           </button>
         }
         <div>

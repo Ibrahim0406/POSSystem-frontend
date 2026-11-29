@@ -35,6 +35,30 @@
   color: #34443b;
 }
 
+.shift-notice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 16px;
+  padding: 14px 18px;
+}
+
+.shift-notice strong {
+  color: #34443b;
+  font-size: 12px;
+}
+
+.shift-notice p {
+  margin: 4px 0 0;
+  color: #84918b;
+  font-size: 11px;
+}
+
+.shift-notice p[role='alert'] {
+  color: #a7463c;
+}
+
 .page-heading,
 .panel-heading,
 .cart-title,

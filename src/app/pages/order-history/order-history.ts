@@ -1,4 +1,5 @@
 import { DOCUMENT, CurrencyPipe, DatePipe } from '@angular/common';
+import { HttpErrorResponse } from '@angular/common/http';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -9,11 +10,13 @@ import {
 } from '@angular/core';
 import { Router } from '@angular/router';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
-import { distinctUntilChanged, skip } from 'rxjs';
+import { distinctUntilChanged, forkJoin, skip } from 'rxjs';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { AuthService } from '../../core/auth.service';
-import { Order, OrderItem } from '../../core/models';
+import { Order, OrderItem, ShiftReport } from '../../core/models';
 import { OrderService } from '../../core/order.service';
+import { RefundService } from '../../core/refund.service';
+import { ShiftReportService } from '../../core/shift-report.service';
 import { toDate } from '../../core/loyalty';
 import { apiErrorMessage } from '../../core/api-error-message';
 
@@ -28,12 +31,28 @@ type DateFilter = 'all' | 'today' | 'week' | 'month' | 'custom';
 })
 export class OrderHistory {
   private api = inject(OrderService);
+  private refundsApi = inject(RefundService);
+  private shiftsApi = inject(ShiftReportService);
   private auth = inject(AuthService);
   private document = inject(DOCUMENT);
   private router = inject(Router);
 
-  readonly canInitiateReturn = this.auth.canRefund;
+  readonly shiftReport = signal<ShiftReport | null>(null);
+  readonly loadingShift = signal(true);
+  readonly shiftError = signal('');
+  readonly requiresActiveShift = computed(() => this.auth.role() === 'BRANCH_CASHIER');
+  readonly shiftActive = computed(
+    () => this.shiftReport() != null && this.shiftReport()?.shiftEnd == null,
+  );
+  readonly canAccessRefunds = this.auth.canRefund;
+  readonly canInitiateReturn = computed(
+    () =>
+      this.auth.canRefund() &&
+      (this.auth.role() !== 'BRANCH_CASHIER' ||
+        (!this.loadingShift() && this.shiftActive())),
+  );
   readonly orders = signal<Order[]>([]);
+  readonly refundedOrderIds = signal<Set<number>>(new Set());
   readonly selectedOrder = signal<Order | null>(null);
   readonly loading = signal(true);
   readonly error = signal('');
@@ -74,6 +93,9 @@ export class OrderHistory {
       .pipe(distinctUntilChanged(), skip(1), takeUntilDestroyed())
       .subscribe(() => {
         this.orders.set([]);
+        this.refundedOrderIds.set(new Set());
+        this.shiftReport.set(null);
+        this.shiftError.set('');
         this.selectedOrder.set(null);
         this.query.set('');
         this.dateFilter.set('all');
@@ -92,6 +114,8 @@ export class OrderHistory {
     this.selectedOrder.set(null);
     const user = this.auth.user();
     const scope = this.auth.scopeKey();
+    if (this.auth.role() === 'BRANCH_CASHIER') this.loadShift();
+    else this.loadingShift.set(false);
     const cashierId = user?.id;
     const isCashier = this.auth.role() === 'BRANCH_CASHIER';
     if (!this.auth.canViewBranchOrders()) {
@@ -105,14 +129,31 @@ export class OrderHistory {
       return;
     }
 
-    this.api.getByBranch(user.branchId).subscribe({
-      next: (orders) => {
+    forkJoin({
+      orders: this.api.getByBranch(user.branchId),
+      refunds: this.refundsApi.getByBranch(user.branchId),
+    }).subscribe({
+      next: ({ orders, refunds }) => {
         if (scope !== this.auth.scopeKey()) return;
-        this.orders.set(
-          orders.filter(
-            (order) =>
-              (order.branch?.id ?? order.branchId) === user.branchId &&
-              (!isCashier || (order.cashier?.id ?? order.cashierId) === cashierId),
+        const branchOrders = orders.filter(
+          (order) =>
+            (order.branch?.id ?? order.branchId) === user.branchId &&
+            (!isCashier || (order.cashier?.id ?? order.cashierId) === cashierId),
+        );
+        const branchOrderIds = new Set(branchOrders.map((order) => order.id));
+        this.orders.set(branchOrders);
+        this.refundedOrderIds.set(
+          new Set(
+            refunds
+              .filter(
+                (refund) =>
+                  (refund.branch?.id ?? refund.branchId ?? user.branchId) === user.branchId,
+              )
+              .map((refund) => refund.orderId ?? refund.order?.id)
+              .filter(
+                (orderId): orderId is number =>
+                  orderId != null && branchOrderIds.has(orderId),
+              ),
           ),
         );
         this.loading.set(false);
@@ -120,6 +161,7 @@ export class OrderHistory {
       error: (error: unknown) => {
         if (scope !== this.auth.scopeKey()) return;
         this.orders.set([]);
+        this.refundedOrderIds.set(new Set());
         this.selectedOrder.set(null);
         this.error.set(
           apiErrorMessage(
@@ -132,6 +174,34 @@ export class OrderHistory {
     });
   }
 
+  private loadShift() {
+    const scope = this.auth.scopeKey();
+    this.shiftReport.set(null);
+    this.shiftError.set('');
+    this.loadingShift.set(true);
+    this.shiftsApi.getCurrent().subscribe({
+      next: (report) => {
+        if (scope !== this.auth.scopeKey()) return;
+        this.shiftReport.set(report);
+        this.loadingShift.set(false);
+      },
+      error: (error: unknown) => {
+        if (scope !== this.auth.scopeKey()) return;
+        this.shiftReport.set(null);
+        this.shiftError.set(
+          error instanceof HttpErrorResponse && error.status === 404
+            ? ''
+            : apiErrorMessage(error, 'Shift status could not be confirmed. Refresh and try again.'),
+        );
+        this.loadingShift.set(false);
+      },
+    });
+  }
+
+  refreshShiftStatus() {
+    this.loadShift();
+  }
+
   openDetails(order: Order) {
     this.selectedOrder.set(order);
   }
@@ -142,8 +212,12 @@ export class OrderHistory {
 
   initiateReturn() {
     const order = this.selectedOrder();
-    if (!order || !this.canInitiateReturn()) return;
+    if (!order || !this.canInitiateReturn() || this.isRefunded(order)) return;
     void this.router.navigate(['/refund'], { queryParams: { orderId: order.id } });
+  }
+
+  isRefunded(order: Order) {
+    return this.refundedOrderIds().has(order.id);
   }
 
   @HostListener('document:keydown.escape')

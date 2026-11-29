@@ -1,12 +1,14 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { computed, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { of } from 'rxjs';
+import { of, throwError } from 'rxjs';
 import { AuthService } from '../../core/auth.service';
 import { BranchService } from '../../core/branch.service';
 import { Customer, Order } from '../../core/models';
 import { CustomerService } from '../../core/customer.service';
 import { OrderService } from '../../core/order.service';
 import { ProductService } from '../../core/product.service';
+import { ShiftReportService } from '../../core/shift-report.service';
 import { StoreOperationsService } from '../../core/store-operations.service';
 import { CashierDashboard } from './cashier-dashboard';
 
@@ -18,6 +20,8 @@ describe('CashierDashboard', () => {
   let getByBranch: ReturnType<typeof vi.fn>;
   let getByStore: ReturnType<typeof vi.fn>;
   let getInventory: ReturnType<typeof vi.fn>;
+  let getCurrentShift: ReturnType<typeof vi.fn>;
+  let startShift: ReturnType<typeof vi.fn>;
 
   beforeEach(async () => {
     createOrder = vi.fn(() => of({ id: 42 } as Order));
@@ -25,6 +29,10 @@ describe('CashierDashboard', () => {
     getByBranch = vi.fn(() => of([]));
     getByStore = vi.fn(() => of([]));
     getInventory = vi.fn(() => of([]));
+    getCurrentShift = vi.fn(() =>
+      of({ id: 21, shiftStart: '2026-11-25T13:00:00Z', shiftEnd: null }),
+    );
+    startShift = vi.fn(() => of({ id: 21, shiftStart: '2026-11-25T13:00:00Z', shiftEnd: null }));
     const user = signal<User>({ id: 5, branchId: 7, storeId: 2 });
     updateUser = (nextUser) => user.set(nextUser);
     const role = computed(() => (user() ? 'BRANCH_CASHIER' : null));
@@ -53,6 +61,10 @@ describe('CashierDashboard', () => {
         { provide: BranchService, useValue: { getById: () => of({ id: 7, storeId: 2 }) } },
         { provide: ProductService, useValue: { getByStore } },
         { provide: StoreOperationsService, useValue: { getInventory } },
+        {
+          provide: ShiftReportService,
+          useValue: { getCurrent: getCurrentShift, start: startShift },
+        },
         { provide: OrderService, useValue: { createOrder, getByBranch } },
       ],
     }).compileComponents();
@@ -84,7 +96,7 @@ describe('CashierDashboard', () => {
     expect(component.showCustomerForm()).toBe(true);
   });
 
-  it('loads customers for the cashier and submits the selected customer with the order', () => {
+  it('loads customers and submits the selected customer with an order', () => {
     const component = TestBed.createComponent(CashierDashboard).componentInstance;
     component.addProduct({
       id: 1,
@@ -134,10 +146,137 @@ describe('CashierDashboard', () => {
       sellingPrice: 8,
       availableQuantity: 0,
     });
-
     component.proceedPayment();
 
     expect(createOrder).not.toHaveBeenCalled();
+  });
+
+  it('blocks sales without an active shift and offers to start one', () => {
+    getCurrentShift.mockReturnValue(throwError(() => new HttpErrorResponse({ status: 404 })));
+    const fixture = TestBed.createComponent(CashierDashboard);
+    fixture.detectChanges();
+    const component = fixture.componentInstance;
+
+    component.addProduct({
+      id: 1,
+      name: 'Coffee',
+      sku: 'CF-1',
+      sellingPrice: 8,
+      availableQuantity: 3,
+    });
+    component.proceedPayment();
+
+    expect(component.shiftActive()).toBe(false);
+    expect(component.cart()).toEqual([]);
+    expect(createOrder).not.toHaveBeenCalled();
+    expect(fixture.nativeElement.textContent).toContain('Start shift');
+  });
+
+  it('starts a shift and reloads the cashier shift state', () => {
+    getCurrentShift
+      .mockReturnValueOnce(throwError(() => new HttpErrorResponse({ status: 404 })))
+      .mockReturnValueOnce(of({ id: 21, shiftStart: '2026-11-25T13:00:00Z', shiftEnd: null }));
+    const component = TestBed.createComponent(CashierDashboard).componentInstance;
+
+    component.startShift();
+
+    expect(startShift).toHaveBeenCalledOnce();
+    expect(getCurrentShift).toHaveBeenCalledTimes(2);
+    expect(component.shiftActive()).toBe(true);
+  });
+
+  it('blocks sales when the server reports a completed shift', () => {
+    getCurrentShift.mockReturnValue(
+      of({ id: 21, shiftStart: '2026-11-25T13:00:00Z', shiftEnd: '2026-11-25T18:00:00Z' }),
+    );
+    const component = TestBed.createComponent(CashierDashboard).componentInstance;
+    component.cart.set([
+      {
+        product: {
+          id: 1,
+          name: 'Coffee',
+          sku: 'CF-1',
+          sellingPrice: 8,
+          availableQuantity: 3,
+        },
+        quantity: 1,
+      },
+    ]);
+
+    component.proceedPayment();
+
+    expect(component.shiftActive()).toBe(false);
+    expect(createOrder).not.toHaveBeenCalled();
+  });
+
+  it('refreshes shift status and blocks further sales after a shift conflict', () => {
+    getCurrentShift
+      .mockReturnValueOnce(of({ id: 21, shiftStart: '2026-11-25T13:00:00Z', shiftEnd: null }))
+      .mockReturnValueOnce(
+        of({ id: 21, shiftStart: '2026-11-25T13:00:00Z', shiftEnd: '2026-11-25T18:00:00Z' }),
+      );
+    createOrder.mockReturnValue(
+      throwError(
+        () =>
+          new HttpErrorResponse({
+            status: 409,
+            error: { message: 'Shift is not active.' },
+          }),
+      ),
+    );
+    const component = TestBed.createComponent(CashierDashboard).componentInstance;
+    component.addProduct({
+      id: 1,
+      name: 'Coffee',
+      sku: 'CF-1',
+      sellingPrice: 8,
+      availableQuantity: 3,
+    });
+
+    component.proceedPayment();
+
+    expect(component.error()).toContain('inactive or has ended');
+    expect(getCurrentShift).toHaveBeenCalledTimes(2);
+    expect(component.shiftActive()).toBe(false);
+    component.cart.set([
+      {
+        product: {
+          id: 1,
+          name: 'Coffee',
+          sku: 'CF-1',
+          sellingPrice: 8,
+          availableQuantity: 3,
+        },
+        quantity: 1,
+      },
+    ]);
+    component.proceedPayment();
+    expect(createOrder).toHaveBeenCalledOnce();
+  });
+
+  it('shows insufficient stock errors and refreshes branch inventory', () => {
+    createOrder.mockReturnValue(
+      throwError(
+        () =>
+          new HttpErrorResponse({
+            status: 400,
+            error: { message: 'Insufficient stock for Coffee.' },
+          }),
+      ),
+    );
+    const component = TestBed.createComponent(CashierDashboard).componentInstance;
+    component.addProduct({
+      id: 1,
+      name: 'Coffee',
+      sku: 'CF-1',
+      sellingPrice: 8,
+      availableQuantity: 3,
+    });
+
+    component.proceedPayment();
+
+    expect(component.error()).toContain('not enough stock');
+    expect(getInventory).toHaveBeenCalledTimes(2);
   });
 
   it('refreshes branch inventory and own order history after order creation', () => {
@@ -192,5 +331,6 @@ describe('CashierDashboard', () => {
     expect(component.recentOrders()).toEqual([]);
     expect(component.search()).toBe('');
     expect(component.success()).toBe('');
+    expect(component.shiftActive()).toBe(false);
   });
 });

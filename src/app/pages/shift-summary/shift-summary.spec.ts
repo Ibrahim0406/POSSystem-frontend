@@ -89,4 +89,49 @@ describe('ShiftSummary', () => {
     startButton?.click();
     expect(api.start).toHaveBeenCalledOnce();
   });
+
+  it('reloads shift status after ending a shift', async () => {
+    const activeReport: ShiftReport = {
+      id: 21,
+      shiftStart: '2026-11-25T13:00:00Z',
+      shiftEnd: null,
+      totalSales: 0,
+      totalRefunds: 0,
+      netSales: 0,
+      totalOrders: 0,
+    };
+    const endedReport = { ...activeReport, shiftEnd: '2026-11-25T18:00:00Z' };
+    const api = {
+      getCurrent: vi.fn().mockReturnValueOnce(of(activeReport)).mockReturnValueOnce(of(endedReport)),
+      getByCashier: vi.fn(() => of([activeReport])),
+      endCurrent: vi.fn(() => of(endedReport)),
+      getCurrentBranchActive: vi.fn(() => of([])),
+    };
+    vi.spyOn(window, 'confirm').mockReturnValue(true);
+
+    TestBed.configureTestingModule({
+      imports: [ShiftSummary],
+      providers: [
+        {
+          provide: AuthService,
+          useValue: {
+            role: () => 'BRANCH_CASHIER',
+            user: () => ({ id: 5, fullName: 'Cashier' }),
+            scopeKey: () => '5:ROLE_BRANCH_CASHIER:2:7:ACTIVE',
+          },
+        },
+        { provide: ShiftReportService, useValue: api },
+      ],
+    });
+
+    const fixture = TestBed.createComponent(ShiftSummary);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.componentInstance.endShift();
+
+    expect(api.endCurrent).toHaveBeenCalledOnce();
+    expect(api.getCurrent).toHaveBeenCalledTimes(2);
+    expect(fixture.componentInstance.report()?.shiftEnd).toBe(endedReport.shiftEnd);
+    expect(fixture.componentInstance.shiftStatus()).toBe('Shift completed');
+  });
 });

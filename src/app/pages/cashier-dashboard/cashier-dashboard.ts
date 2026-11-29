@@ -5,11 +5,12 @@ import { distinctUntilChanged, forkJoin, skip } from 'rxjs';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { AuthService } from '../../core/auth.service';
 import { BranchService } from '../../core/branch.service';
-import { Customer, Order, PaymentType, Product } from '../../core/models';
+import { Customer, Order, PaymentType, Product, ShiftReport } from '../../core/models';
 import { CustomerService } from '../../core/customer.service';
 import { OrderService } from '../../core/order.service';
 import { ProductService } from '../../core/product.service';
 import { StoreOperationsService } from '../../core/store-operations.service';
+import { ShiftReportService } from '../../core/shift-report.service';
 import { apiErrorMessage } from '../../core/api-error-message';
 import { toDate } from '../../core/loyalty';
 import { CustomerForm } from '../../shared/customer-form';
@@ -37,10 +38,12 @@ export class CashierDashboard {
   private readonly ordersApi = inject(OrderService);
   private readonly productsApi = inject(ProductService);
   private readonly storeApi = inject(StoreOperationsService);
+  private readonly shiftsApi = inject(ShiftReportService);
 
   readonly canCreateCustomers = this.auth.canCreateCustomers;
   readonly products = signal<CashierProduct[]>([]);
   readonly recentOrders = signal<Order[]>([]);
+  readonly shiftReport = signal<ShiftReport | null>(null);
   readonly customers = signal<Customer[]>([]);
   readonly cart = signal<CartItem[]>([]);
   readonly search = signal('');
@@ -49,12 +52,22 @@ export class CashierDashboard {
   readonly loadingProducts = signal(true);
   readonly loadingOrders = signal(true);
   readonly loadingCustomers = signal(true);
+  readonly loadingShift = signal(true);
+  readonly shiftActionPending = signal(false);
   readonly submitting = signal(false);
   readonly showCustomerForm = signal(false);
   readonly orderError = signal('');
   readonly customerError = signal('');
   readonly error = signal('');
   readonly success = signal('');
+  readonly shiftError = signal('');
+  readonly shiftActionError = signal('');
+  readonly shiftActive = computed(
+    () => this.shiftReport() != null && this.shiftReport()?.shiftEnd == null,
+  );
+  readonly canStartShift = computed(
+    () => !this.loadingShift() && !this.shiftError() && !this.shiftActive(),
+  );
 
   readonly filteredProducts = computed(() => {
     const query = this.search().trim().toLocaleLowerCase();
@@ -81,6 +94,7 @@ export class CashierDashboard {
     this.loadProducts();
     this.loadOrders();
     this.loadCustomers();
+    this.loadShift();
     toObservable(computed(() => this.auth.scopeKey()))
       .pipe(distinctUntilChanged(), skip(1), takeUntilDestroyed())
       .subscribe(() => {
@@ -89,6 +103,7 @@ export class CashierDashboard {
           this.loadProducts();
           this.loadOrders();
           this.loadCustomers();
+          this.loadShift();
         }
       });
   }
@@ -96,6 +111,7 @@ export class CashierDashboard {
   private clearTenantState() {
     this.products.set([]);
     this.recentOrders.set([]);
+    this.shiftReport.set(null);
     this.customers.set([]);
     this.cart.set([]);
     this.search.set('');
@@ -103,12 +119,76 @@ export class CashierDashboard {
     this.loadingProducts.set(false);
     this.loadingOrders.set(false);
     this.loadingCustomers.set(false);
+    this.loadingShift.set(false);
+    this.shiftActionPending.set(false);
     this.submitting.set(false);
     this.orderError.set('');
     this.customerError.set('');
     this.error.set('');
     this.success.set('');
+    this.shiftError.set('');
+    this.shiftActionError.set('');
     this.showCustomerForm.set(false);
+  }
+
+  loadShift() {
+    this.shiftReport.set(null);
+    this.shiftError.set('');
+    this.loadingShift.set(true);
+    const scope = this.auth.scopeKey();
+    if (this.auth.role() !== 'BRANCH_CASHIER') {
+      this.loadingShift.set(false);
+      return;
+    }
+
+    this.shiftsApi.getCurrent().subscribe({
+      next: (report) => {
+        if (scope !== this.auth.scopeKey()) return;
+        this.shiftReport.set(report);
+        this.loadingShift.set(false);
+      },
+      error: (error: unknown) => {
+        if (scope !== this.auth.scopeKey()) return;
+        this.shiftReport.set(null);
+        this.shiftError.set(
+          error instanceof HttpErrorResponse && error.status === 404
+            ? ''
+            : apiErrorMessage(error, 'Shift status could not be confirmed. Refresh and try again.'),
+        );
+        this.loadingShift.set(false);
+      },
+    });
+  }
+
+  startShift() {
+    if (
+      this.shiftActive() ||
+      this.loadingShift() ||
+      this.shiftError() ||
+      this.shiftActionPending()
+    ) {
+      return;
+    }
+    this.shiftActionError.set('');
+    this.shiftActionPending.set(true);
+    const scope = this.auth.scopeKey();
+    this.shiftsApi.start().subscribe({
+      next: () => {
+        if (scope !== this.auth.scopeKey()) return;
+        this.shiftActionPending.set(false);
+        this.loadShift();
+      },
+      error: (error: unknown) => {
+        if (scope !== this.auth.scopeKey()) return;
+        this.shiftActionPending.set(false);
+        this.shiftActionError.set(
+          error instanceof HttpErrorResponse && error.status === 409
+            ? 'A shift could not be started because the shift status changed. Refresh and try again.'
+            : apiErrorMessage(error, 'The shift could not be started. Please try again.'),
+        );
+        this.loadShift();
+      },
+    });
   }
 
   openCustomerForm() {
@@ -293,6 +373,10 @@ export class CashierDashboard {
   }
 
   addProduct(product: CashierProduct) {
+    if (!this.shiftActive() || this.loadingShift()) {
+      this.error.set('Start an active shift before creating an order.');
+      return;
+    }
     if (
       product.sellingPrice == null ||
       !Number.isFinite(product.sellingPrice) ||
@@ -357,6 +441,10 @@ export class CashierDashboard {
 
   proceedPayment() {
     if (!this.cart().length || this.submitting()) return;
+    if (!this.shiftActive() || this.loadingShift()) {
+      this.error.set('An active shift is required to create an order.');
+      return;
+    }
     if (!this.auth.canRefund()) {
       this.error.set('Order creation is only available to cashiers assigned to a branch.');
       return;
@@ -393,11 +481,22 @@ export class CashierDashboard {
           if (scope !== this.auth.scopeKey()) return;
           this.submitting.set(false);
           if (error instanceof HttpErrorResponse && [400, 409].includes(error.status)) {
+            const message = this.responseMessage(error);
+            const isShiftError = /shift|session/i.test(message);
+            const isStockError = /stock|inventory|quantity/i.test(message);
             this.error.set(
-              error.status === 409
-                ? 'Order rejected: stock or order state changed. Refresh branch stock and try again.'
-                : 'Order rejected: one or more items, quantities or prices are no longer valid.',
+              isShiftError
+                ? 'Order rejected: your shift is inactive or has ended. Shift status was refreshed.'
+                : isStockError
+                  ? 'Order rejected: there is not enough stock. Branch inventory was refreshed.'
+                  : error.status === 409
+                    ? 'Order rejected: stock or shift state changed. Shift status and branch inventory were refreshed.'
+                  : message
+                    ? `Order rejected: ${message}`
+                    : 'Order rejected: one or more items, quantities or prices are no longer valid.',
             );
+            this.loadProducts();
+            this.loadShift();
             return;
           }
           this.error.set(
@@ -408,6 +507,12 @@ export class CashierDashboard {
           );
         },
       });
+  }
+
+  private responseMessage(error: HttpErrorResponse) {
+    if (typeof error.error === 'string') return error.error;
+    if (error.error && typeof error.error.message === 'string') return error.error.message;
+    return '';
   }
 
   productInitial(product: Product) {

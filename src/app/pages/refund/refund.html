@@ -80,7 +80,6 @@
                   <th>Item</th>
                   <th>Qty</th>
                   <th>Price</th>
-                  <th>Refund status</th>
                   <th class="amount-cell">Total</th>
                 </tr>
               </thead>
@@ -90,17 +89,10 @@
                     <td>{{ item.product?.name || 'Product #' + item.productId }}</td>
                     <td>{{ item.quantity }}</td>
                     <td>{{ unitPrice(item) | currency: 'EUR' }}</td>
-                    <td>
-                      {{
-                        selectedRefund()
-                          ? 'Item details not tracked'
-                          : 'Not refunded'
-                      }}
-                    </td>
                     <td class="amount-cell">{{ item.price | currency: 'EUR' }}</td>
                   </tr>
                 } @empty {
-                  <tr><td colspan="5" class="empty-row">No items in this order.</td></tr>
+                  <tr><td colspan="4" class="empty-row">No items in this order.</td></tr>
                 }
               </tbody>
             </table>
@@ -125,95 +117,69 @@
             </p>
           </section>
         } @else {
-        <section class="card return-items">
-          <div class="section-heading">
-            <div>
-              <p class="eyebrow">SELECT PRODUCTS</p>
-              <h2>Return items</h2>
-            </div>
-          </div>
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>Item</th>
-                  <th>Ordered</th>
-                  <th>Return qty</th>
-                  <th>Refund</th>
-                  <th>Return?</th>
-                </tr>
-              </thead>
-              <tbody>
-                @for (item of order.items; track item.id) {
-                  <tr [class.unavailable]="remainingQuantity(order, item) === 0">
-                    <td class="product-name">{{ item.product?.name || 'Product #' + item.productId }}</td>
-                    <td>{{ item.quantity }}</td>
-                    <td>
-                      <input
-                        class="quantity-input"
-                        type="number"
-                        min="0"
-                        [max]="remainingQuantity(order, item)"
-                        [value]="returnQuantity(item)"
-                        [disabled]="!returnItemIds().includes(item.id)"
-                        [attr.aria-label]="'Return quantity for ' + (item.product?.name || 'item')"
-                        (input)="setReturnQuantity(item, $event)"
-                      />
-                    </td>
-                    <td>
-                      {{
-                        unitPrice(item) * returnQuantity(item) | currency: 'EUR'
-                      }}
-                    </td>
-                    <td>
-                      <button
-                        hlmBtn
-                        [variant]="returnItemIds().includes(item.id) ? 'default' : 'outline'"
-                        type="button"
-                        [disabled]="remainingQuantity(order, item) === 0"
-                        [attr.aria-pressed]="returnItemIds().includes(item.id)"
-                        (click)="toggleItem(item)"
-                      >
-                        {{ remainingQuantity(order, item) === 0 ? 'Returned' : 'Return' }}
-                      </button>
-                    </td>
-                  </tr>
-                } @empty {
-                  <tr><td colspan="5" class="empty-row">No items in this order.</td></tr>
+          <section class="card refund-options">
+            <p class="eyebrow">ONE REFUND PER ORDER</p>
+            <h2>Refund the order</h2>
+            <p class="order-total-note">
+              Order total: <strong>{{ order.totalAmount | currency: 'EUR' }}</strong>
+            </p>
+            @if (requiresActiveShift()) {
+              <p class="shift-status" role="status">
+                @if (shiftLoading()) {
+                  Checking shift status…
+                } @else if (shiftActive()) {
+                  Shift active
+                } @else {
+                  No active shift. Start a shift from the cashier page before processing a refund.
                 }
-              </tbody>
-            </table>
-          </div>
-          <div class="refund-total">
-            <span>Refund amount</span>
-            <strong>{{ refundAmount() | currency: 'EUR' }}</strong>
-          </div>
-        </section>
-
-        <section class="card refund-options">
-          <p class="empty-state">
-            The backend records the refund amount and reason, but does not store returned item
-            quantities or a refund method. This screen therefore allows one refund record per order.
-          </p>
-          <label class="form-field">
-            <span>Return reason</span>
-            <textarea
-              rows="3"
-              placeholder="Enter the reason for this return"
-              [value]="returnReason()"
-              (input)="returnReason.set($any($event.target).value)"
-            ></textarea>
-          </label>
-          <button
-            hlmBtn
-            type="button"
-            class="process-button"
-            [disabled]="!selectedItems().length || !returnReason().trim() || saving()"
-            (click)="showConfirmation()"
-          >
-            {{ saving() ? 'Recording refund…' : 'Process refund' }}
-          </button>
-        </section>
+              </p>
+              @if (shiftError()) {
+                <p class="customer-error" role="alert">{{ shiftError() }}</p>
+              }
+            }
+            <label class="form-field">
+              <span>Refund amount</span>
+              <input
+                class="amount-input"
+                type="number"
+                min="0.01"
+                step="0.01"
+                [max]="order.totalAmount"
+                [value]="refundAmount() ?? ''"
+                [attr.aria-label]="'Refund amount for order #' + order.id"
+                (input)="setRefundAmount($event)"
+              />
+            </label>
+            @if (refundAmount() != null && !refundAmountValid()) {
+              <p class="validation-message" role="alert">
+                Refund amount must be greater than zero and cannot exceed
+                {{ order.totalAmount | currency: 'EUR' }}.
+              </p>
+            }
+            <label class="form-field">
+              <span>Refund reason</span>
+              <textarea
+                rows="3"
+                placeholder="Enter the reason for this refund"
+                [value]="returnReason()"
+                (input)="returnReason.set($any($event.target).value)"
+              ></textarea>
+            </label>
+            <button
+              hlmBtn
+              type="button"
+              class="process-button"
+              [disabled]="
+                !refundAmountValid() ||
+                !returnReason().trim() ||
+                !canProcessRefund() ||
+                saving()
+              "
+              (click)="showConfirmation()"
+            >
+              {{ saving() ? 'Recording refund…' : 'Process refund' }}
+            </button>
+          </section>
         }
       </div>
     </div>
@@ -226,6 +192,21 @@
       </div>
       <span class="payment-tag">{{ filteredOrders().length }} orders</span>
     </header>
+
+    @if (requiresActiveShift()) {
+      <p class="shift-status" role="status">
+        @if (shiftLoading()) {
+          Checking shift status…
+        } @else if (shiftActive()) {
+          Shift active
+        } @else {
+          No active shift. Refunds are unavailable until a shift is started.
+        }
+      </p>
+      @if (shiftError()) {
+        <div class="error-message" role="alert">{{ shiftError() }}</div>
+      }
+    }
 
     @if (successMessage()) {
       <div class="success-message" role="status">
@@ -301,6 +282,7 @@
                       hlmBtn
                       variant="outline"
                       type="button"
+                      [disabled]="!refundedOrderIds().has(order.id) && !canProcessRefund()"
                       (click)="openOrder(order)"
                     >
                       {{ refundedOrderIds().has(order.id) ? 'View refund' : 'Select for Return' }}
@@ -344,6 +326,10 @@
             <dd>{{ customerName(order) }}</dd>
           </div>
           <div>
+            <dt>Order total</dt>
+            <dd>{{ order.totalAmount | currency: 'EUR' }}</dd>
+          </div>
+          <div>
             <dt>Refund amount</dt>
             <dd>{{ refundAmount() | currency: 'EUR' }}</dd>
           </div>
@@ -352,15 +338,6 @@
             <dd>{{ returnReason() }}</dd>
           </div>
         </dl>
-        <ul class="confirmation-items">
-          @for (selection of selectedItems(); track selection.item.id) {
-            <li>
-              <span>{{ selection.item.product?.name || 'Product #' + selection.item.productId }} × {{ selection.quantity }}</span>
-              <strong>{{ selection.amount | currency: 'EUR' }}</strong>
-            </li>
-          }
-        </ul>
-
         <div class="confirmation-actions">
           <button hlmBtn variant="outline" type="button" (click)="cancelConfirmation()">
             Cancel

@@ -24,6 +24,34 @@
     <div class="notice notice-success" role="status">{{ success() }}</div>
   }
 
+  <section class="shift-notice panel" aria-live="polite">
+    <div>
+      <strong>
+        {{ loadingShift() ? 'Checking shift status…' : shiftActive() ? 'Shift active' : 'No active shift' }}
+      </strong>
+      @if (shiftError()) {
+        <p role="alert">{{ shiftError() }}</p>
+      } @else if (!loadingShift() && !shiftActive()) {
+        <p>Start a shift before creating orders or processing refunds.</p>
+      }
+      @if (shiftActionError()) {
+        <p role="alert">{{ shiftActionError() }}</p>
+      }
+    </div>
+    @if (shiftError()) {
+      <button class="new-order-button" type="button" (click)="loadShift()">Refresh shift</button>
+    } @else if (canStartShift()) {
+      <button
+        class="new-order-button"
+        type="button"
+        [disabled]="shiftActionPending()"
+        (click)="startShift()"
+      >
+        {{ shiftActionPending() ? 'Starting shift…' : 'Start shift' }}
+      </button>
+    }
+  </section>
+
   <div class="workspace">
     <section class="catalog-panel panel">
       <div class="panel-heading">
@@ -82,7 +110,9 @@
                 [disabled]="
                   product.sellingPrice == null ||
                   product.availableQuantity < 1 ||
-                  isAtStockLimit(product)
+                  isAtStockLimit(product) ||
+                  !shiftActive() ||
+                  loadingShift()
                 "
                 (click)="addProduct(product)"
               >
@@ -230,7 +260,7 @@
         <button
           class="checkout-button"
           type="button"
-          [disabled]="!cart().length || submitting()"
+          [disabled]="!cart().length || submitting() || !shiftActive() || loadingShift()"
           (click)="proceedPayment()"
         >
           @if (submitting()) {
