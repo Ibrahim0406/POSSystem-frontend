@@ -257,15 +257,19 @@ export class ShiftSummary {
           if (scope !== this.auth.scopeKey()) return;
           this.report.set(endedReport);
           this.canStartShift.set(true);
+          this.load();
         },
         error: (error: unknown) => {
           if (scope !== this.auth.scopeKey()) return;
           this.actionError.set(
-            apiErrorMessage(
-              error,
-              'The shift could not be ended. Check the backend and the shift branch, then try again.',
-            ),
+            error instanceof HttpErrorResponse && error.status === 409
+              ? 'The shift was already ended or changed. Shift status was refreshed.'
+              : apiErrorMessage(
+                  error,
+                  'The shift could not be ended. Check the backend and the shift branch, then try again.',
+                ),
           );
+          if (error instanceof HttpErrorResponse && error.status === 409) this.load();
         },
       });
   }
