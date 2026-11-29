@@ -6,10 +6,10 @@ import { authInterceptor } from './auth.interceptor';
 
 describe('authInterceptor', () => {
   let http: HttpTestingController;
-  let activeToken: string;
+  let activeToken: string | null;
   const auth = {
     token: () => activeToken,
-    isLoggedIn: () => true,
+    isLoggedIn: () => !!activeToken,
     logout: vi.fn(),
   };
 
@@ -42,6 +42,17 @@ describe('authInterceptor', () => {
     const request = http.expectOne('/auth/signin');
     expect(request.request.headers.has('Authorization')).toBe(false);
     request.flush({});
+  });
+
+  it('does not send protected requests when no JWT is available', () => {
+    activeToken = null;
+    let status = 0;
+    TestBed.inject(HttpClient)
+      .get('/api/orders')
+      .subscribe({ error: (error: { status: number }) => (status = error.status) });
+
+    http.expectNone('/api/orders');
+    expect(status).toBe(401);
   });
 
   it('logs out after a protected API request returns 401', () => {

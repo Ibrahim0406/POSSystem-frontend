@@ -12,7 +12,9 @@ export const authGuard: CanActivateFn = (_route, state) => {
   }
   if (
     !auth.isAdmin() &&
-    (auth.storeStatus() === 'PENDING' || auth.storeStatus() === 'BLOCKED') &&
+    (auth.storeStatus() === 'PENDING' ||
+      auth.storeStatus() === 'BLOCKED' ||
+      auth.storeStatus() === 'SUSPENDED') &&
     currentPath !== '/store-status'
   ) {
     return router.createUrlTree(['/store-status']);
@@ -27,8 +29,7 @@ export const authGuard: CanActivateFn = (_route, state) => {
       auth.isAdmin() ||
       role === 'STORE_ADMIN' ||
       (role === 'STORE_MANAGER' && user?.storeId != null) ||
-      ((role === 'BRANCH_MANAGER' || role === 'BRANCH_CASHIER') &&
-        user?.branchId != null);
+      ((role === 'BRANCH_MANAGER' || role === 'BRANCH_CASHIER') && user?.branchId != null);
   }
   if (!hasValidScope && currentPath !== '/account-access') {
     return router.createUrlTree(['/account-access']);
@@ -44,16 +45,19 @@ export const landingGuard: CanActivateFn = () => {
 
 export const storeStatusGuard: CanActivateFn = () => {
   const auth = inject(AuthService);
-  if (auth.storeStatus() === 'PENDING' || auth.storeStatus() === 'BLOCKED') return true;
+  if (
+    auth.storeStatus() === 'PENDING' ||
+    auth.storeStatus() === 'BLOCKED' ||
+    auth.storeStatus() === 'SUSPENDED'
+  )
+    return true;
   return inject(Router).createUrlTree([auth.homeRoute()]);
 };
 
 export const branchOrdersGuard: CanActivateFn = () => {
   const auth = inject(AuthService);
   const router = inject(Router);
-  return auth.hasBranchScope()
-    ? true
-    : router.createUrlTree([auth.homeRoute()]);
+  return auth.hasBranchScope() ? true : router.createUrlTree([auth.homeRoute()]);
 };
 
 export const branchCashierGuard: CanActivateFn = () => {
@@ -87,7 +91,5 @@ export const branchOperationsGuard: CanActivateFn = () => {
 
 export const shiftSummaryGuard: CanActivateFn = () => {
   const auth = inject(AuthService);
-  return auth.canViewShiftSummary()
-    ? true
-    : inject(Router).createUrlTree([auth.homeRoute()]);
+  return auth.canViewShiftSummary() ? true : inject(Router).createUrlTree([auth.homeRoute()]);
 };

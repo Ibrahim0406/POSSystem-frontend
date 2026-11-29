@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { RouterLink } from '@angular/router';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmCardImports } from '@spartan-ng/helm/card';
 import { HlmInputImports } from '@spartan-ng/helm/input';
@@ -25,10 +25,10 @@ import { authErrorMessage } from '../../core/auth-error-message';
 export class Signup {
   private readonly fb = inject(FormBuilder);
   private readonly auth = inject(AuthService);
-  private readonly router = inject(Router);
 
   readonly loading = signal(false);
   readonly error = signal('');
+  readonly submitted = signal(false);
   readonly form = this.fb.nonNullable.group({
     ownerFullName: ['', Validators.required],
     ownerEmail: ['', [Validators.required, Validators.email]],
@@ -60,7 +60,7 @@ export class Signup {
     this.auth.signup(this.form.getRawValue()).subscribe({
       next: () => {
         this.loading.set(false);
-        this.router.navigate(['/store-status']);
+        this.submitted.set(true);
       },
       error: (err: { status: number }) => {
         this.loading.set(false);

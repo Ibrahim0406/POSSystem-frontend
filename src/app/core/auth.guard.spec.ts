@@ -73,6 +73,34 @@ describe('authGuard', () => {
     );
   });
 
+  it('lets suspended users reach status and blocks access to POS routes', () => {
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([]),
+        {
+          provide: AuthService,
+          useValue: {
+            isLoggedIn: () => true,
+            isAdmin: () => false,
+            storeStatus: () => 'SUSPENDED',
+          },
+        },
+      ],
+    });
+    const statusResult = TestBed.runInInjectionContext(() =>
+      authGuard({} as ActivatedRouteSnapshot, { url: '/store-status' } as RouterStateSnapshot),
+    );
+    const protectedResult = TestBed.runInInjectionContext(() =>
+      authGuard({} as ActivatedRouteSnapshot, { url: '/cashier' } as RouterStateSnapshot),
+    );
+    const router = TestBed.inject(Router);
+
+    expect(statusResult).toBe(true);
+    expect(router.serializeUrl(protectedResult as ReturnType<Router['createUrlTree']>)).toBe(
+      '/store-status',
+    );
+  });
+
   it('does not redirect a store-status page back to itself when the tenant is active', () => {
     TestBed.configureTestingModule({
       providers: [

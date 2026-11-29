@@ -3,7 +3,7 @@ import { isPlatformBrowser } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { tap } from 'rxjs';
-import { AuthResponse, SignupRequest, SignupResponse } from './models';
+import { AuthMessage, AuthResponse, SignupRequest, SignupResponse } from './models';
 import { StoreStatus } from './admin.models';
 
 const TOKEN_KEY = 'cms_jwt';
@@ -91,7 +91,11 @@ export class AuthService {
   });
   readonly homeRoute = computed(() => {
     if (this.isAdmin()) return '/admin';
-    if (this._storeStatus() === 'PENDING' || this._storeStatus() === 'BLOCKED') {
+    if (
+      this._storeStatus() === 'PENDING' ||
+      this._storeStatus() === 'BLOCKED' ||
+      this._storeStatus() === 'SUSPENDED'
+    ) {
       return '/store-status';
     }
     const role = this.role();
@@ -110,15 +114,34 @@ export class AuthService {
   });
 
   login(email: string, password: string) {
-    return this.http
-      .post<AuthResponse>('/auth/signin', { email, password })
-      .pipe(tap((res) => this.saveAuth(res)));
+    return this.http.post<AuthResponse>('/auth/signin', { email, password }).pipe(
+      tap((res) => {
+        if (res.jwt) this.saveAuth(res);
+      }),
+    );
   }
 
   signup(request: SignupRequest) {
-    return this.http
-      .post<SignupResponse>('/auth/signup', request)
-      .pipe(tap((res) => this.saveAuth(res)));
+    return this.http.post<SignupResponse>('/auth/signup', request);
+  }
+
+  confirmEmail(token: string) {
+    return this.http.post<AuthMessage>('/auth/confirm-email', { token });
+  }
+
+  resendConfirmation(email: string) {
+    return this.http.post<AuthMessage>('/auth/resend-confirmation', { email });
+  }
+
+  requestPasswordReset(email: string) {
+    return this.http.post<AuthMessage>('/auth/password-reset/request', { email });
+  }
+
+  confirmPasswordReset(token: string, newPassword: string) {
+    return this.http.post<AuthMessage>('/auth/password-reset/confirm', {
+      token,
+      newPassword,
+    });
   }
 
   logout() {
@@ -130,6 +153,7 @@ export class AuthService {
   }
 
   private saveAuth(response: AuthResponse): void {
+    if (!response.jwt) return;
     const storeStatus = response.storeStatus ?? response.user.storeStatus ?? null;
     this.setItem(TOKEN_KEY, response.jwt);
     this.setItem(USER_KEY, JSON.stringify(response.user));

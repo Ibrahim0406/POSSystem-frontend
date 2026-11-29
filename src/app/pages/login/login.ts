@@ -6,7 +6,11 @@ import { HlmCardImports } from '@spartan-ng/helm/card';
 import { HlmInputImports } from '@spartan-ng/helm/input';
 import { HlmLabelImports } from '@spartan-ng/helm/label';
 import { AuthService } from '../../core/auth.service';
-import { authErrorMessage } from '../../core/auth-error-message';
+import {
+  authApiMessage,
+  authErrorMessage,
+  authResponseMessage,
+} from '../../core/auth-error-message';
 
 @Component({
   selector: 'app-login',
@@ -53,6 +57,8 @@ import { authErrorMessage } from '../../core/auth-error-message';
                 />
               </div>
 
+              <a class="text-link" routerLink="/forgot-password">Forgot password?</a>
+
               <div class="field">
                 <label hlmLabel for="login-password">Password</label>
                 <input
@@ -69,6 +75,22 @@ import { authErrorMessage } from '../../core/auth-error-message';
 
             @if (error()) {
               <p class="form-error" role="alert">{{ error() }}</p>
+            }
+            @if (canResendConfirmation()) {
+              <div class="resend">
+                <button
+                  hlmBtn
+                  type="button"
+                  variant="link"
+                  [disabled]="resending()"
+                  (click)="resendConfirmation()"
+                >
+                  {{ resending() ? 'Sending…' : 'Resend confirmation email' }}
+                </button>
+                @if (resendMessage()) {
+                  <p role="status">{{ resendMessage() }}</p>
+                }
+              </div>
             }
           </form>
         </div>
@@ -168,6 +190,24 @@ import { authErrorMessage } from '../../core/auth-error-message';
       font-size: 0.875rem;
     }
 
+    .text-link {
+      width: fit-content;
+      color: var(--foreground);
+      font-size: 0.875rem;
+      text-underline-offset: 4px;
+    }
+
+    .resend {
+      display: grid;
+      justify-items: start;
+      margin-top: 12px;
+    }
+
+    .resend p {
+      margin: 0;
+      font-size: 0.875rem;
+    }
+
     @media (max-width: 480px) {
       .login-card {
         width: 100%;
@@ -183,6 +223,9 @@ export class Login {
 
   readonly loading = signal(false);
   readonly error = signal('');
+  readonly canResendConfirmation = signal(false);
+  readonly resending = signal(false);
+  readonly resendMessage = signal('');
   readonly form = this.fb.nonNullable.group({
     email: ['', [Validators.required, Validators.email]],
     password: ['', Validators.required],
@@ -192,6 +235,8 @@ export class Login {
     const { email, password } = this.form.getRawValue();
     this.loading.set(true);
     this.error.set('');
+    this.canResendConfirmation.set(false);
+    this.resendMessage.set('');
     this.auth.login(email, password).subscribe({
       next: () => {
         this.loading.set(false);
@@ -199,7 +244,48 @@ export class Login {
       },
       error: (err: { status: number }) => {
         this.loading.set(false);
-        this.error.set(authErrorMessage(err.status));
+        if (err.status === 403) {
+          this.error.set(
+            authApiMessage(
+              err,
+              'Sign-in was denied. Your email may not be confirmed, or your account may be unavailable.',
+            ),
+          );
+          this.canResendConfirmation.set(true);
+        } else {
+          this.error.set(authApiMessage(err, authErrorMessage(err.status)));
+        }
+      },
+    });
+  }
+
+  resendConfirmation() {
+    const email = this.form.controls.email.value.trim();
+    if (!email || this.form.controls.email.invalid) {
+      this.form.controls.email.markAsTouched();
+      this.resendMessage.set('Enter a valid email address first.');
+      return;
+    }
+    this.resending.set(true);
+    this.resendMessage.set('');
+    this.auth.resendConfirmation(email).subscribe({
+      next: (response) => {
+        this.resending.set(false);
+        this.resendMessage.set(
+          authResponseMessage(
+            response,
+            'If an account exists for this email, a confirmation message will be sent.',
+          ),
+        );
+      },
+      error: (error: unknown) => {
+        this.resending.set(false);
+        this.resendMessage.set(
+          authApiMessage(
+            error,
+            'The confirmation request could not be completed. Please try again.',
+          ),
+        );
       },
     });
   }
