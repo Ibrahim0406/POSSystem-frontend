@@ -12,11 +12,19 @@ import { AuthService } from '../../core/auth.service';
           biti dostupne nakon odobrenja.
         </p>
       } @else {
-        <h1>Prodavnica je blokirana</h1>
-        <p>
-          Pristup POS funkcijama za ovu prodavnicu je blokiran. Obratite se administratoru
-          platforme za dodatne informacije.
-        </p>
+        @if (auth.storeStatus() === 'SUSPENDED') {
+          <h1>Prodavnica je suspendovana</h1>
+          <p>
+            POS funkcije trenutno nisu dostupne za ovu prodavnicu. Obratite se administratoru
+            platforme za dodatne informacije.
+          </p>
+        } @else {
+          <h1>Prodavnica je blokirana</h1>
+          <p>
+            Pristup POS funkcijama za ovu prodavnicu je blokiran. Obratite se administratoru
+            platforme za dodatne informacije.
+          </p>
+        }
       }
       <button type="button" (click)="auth.logout()">Odjavi se</button>
     </main>

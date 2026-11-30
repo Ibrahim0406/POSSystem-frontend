@@ -119,7 +119,7 @@ export interface RefundRequest {
 }
 
 export interface AuthResponse {
-  jwt: string;
+  jwt?: string;
   message?: string;
   storeStatus?: StoreStatus | null;
   user: {
@@ -133,9 +133,17 @@ export interface AuthResponse {
   };
 }
 
-export interface SignupResponse extends AuthResponse {
+export interface SignupResponse {
+  emailVerificationRequired: boolean;
   storeStatus: StoreStatus;
+  message?: string;
 }
+
+export interface AuthMessageResponse {
+  message?: string;
+}
+
+export type AuthMessage = AuthMessageResponse | string;
 
 export interface SignupRequest {
   ownerFullName: string;

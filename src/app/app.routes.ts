@@ -21,6 +21,21 @@ import { AccountAccess } from './pages/account-access/account-access';
 export const routes: Routes = [
   { path: 'login', component: Login },
   {
+    path: 'confirm-email',
+    loadComponent: () =>
+      import('./pages/confirm-email/confirm-email').then((module) => module.ConfirmEmail),
+  },
+  {
+    path: 'forgot-password',
+    loadComponent: () =>
+      import('./pages/forgot-password/forgot-password').then((module) => module.ForgotPassword),
+  },
+  {
+    path: 'reset-password',
+    loadComponent: () =>
+      import('./pages/reset-password/reset-password').then((module) => module.ResetPassword),
+  },
+  {
     path: 'signup',
     loadComponent: () => import('./pages/signup/signup').then((module) => module.Signup),
   },

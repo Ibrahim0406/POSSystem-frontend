@@ -23,7 +23,7 @@ describe('AuthService', () => {
     localStorage.clear();
   });
 
-  it('sends the owner and store signup payload and saves the returned pending status', () => {
+  it('sends the owner and store signup payload without creating an authenticated session', () => {
     const request: SignupRequest = {
       ownerFullName: 'Vlasnik Prodavnice',
       ownerEmail: 'vlasnik@example.com',
@@ -45,19 +45,75 @@ describe('AuthService', () => {
     expect(signupRequest.request.method).toBe('POST');
     expect(signupRequest.request.body).toEqual(request);
     expect('role' in signupRequest.request.body).toBe(false);
-    signupRequest.flush({
-      jwt: 'token',
+    signupRequest.flush(
+      {
+        emailVerificationRequired: true,
+        storeStatus: 'PENDING',
+      },
+      { status: 201, statusText: 'Created' },
+    );
+
+    expect(auth.isLoggedIn()).toBe(false);
+    expect(auth.token()).toBeNull();
+    expect(auth.storeStatus()).toBeNull();
+    expect(localStorage.getItem('cms_jwt')).toBeNull();
+    expect(localStorage.getItem('cms_store_status')).toBeNull();
+  });
+
+  it('posts the confirmation token without persisting it', () => {
+    auth.confirmEmail('one-time-confirmation-token').subscribe();
+    const request = http.expectOne('/auth/confirm-email');
+    expect(request.request.method).toBe('POST');
+    expect(request.request.body).toEqual({ token: 'one-time-confirmation-token' });
+    request.flush({ message: 'Email confirmed.' });
+
+    expect(localStorage.getItem('one-time-confirmation-token')).toBeNull();
+    expect(auth.isLoggedIn()).toBe(false);
+  });
+
+  it('resends email confirmation using only the submitted email', () => {
+    auth.resendConfirmation('owner@example.com').subscribe();
+    const request = http.expectOne('/auth/resend-confirmation');
+    expect(request.request.method).toBe('POST');
+    expect(request.request.body).toEqual({ email: 'owner@example.com' });
+    request.flush({ message: 'If this account exists, an email was sent.' });
+  });
+
+  it('requests and confirms password resets with the supplied payloads', () => {
+    auth.requestPasswordReset('owner@example.com').subscribe();
+    const requestReset = http.expectOne('/auth/password-reset/request');
+    expect(requestReset.request.method).toBe('POST');
+    expect(requestReset.request.body).toEqual({ email: 'owner@example.com' });
+    requestReset.flush({ message: 'If this account exists, an email was sent.' });
+
+    auth.confirmPasswordReset('one-time-reset-token', 'newpassword123').subscribe();
+    const confirmReset = http.expectOne('/auth/password-reset/confirm');
+    expect(confirmReset.request.method).toBe('POST');
+    expect(confirmReset.request.body).toEqual({
+      token: 'one-time-reset-token',
+      newPassword: 'newpassword123',
+    });
+    confirmReset.flush({ message: 'Password updated.' });
+
+    expect(auth.isLoggedIn()).toBe(false);
+    expect(localStorage.getItem('one-time-reset-token')).toBeNull();
+  });
+
+  it('routes a successful pending login to the store status page', () => {
+    auth.login('owner@example.com', 'password').subscribe();
+    http.expectOne('/auth/signin').flush({
+      jwt: 'pending-token',
+      storeStatus: 'PENDING',
       user: {
         id: 1,
-        fullName: request.ownerFullName,
-        email: request.ownerEmail,
+        fullName: 'Pending Owner',
+        email: 'owner@example.com',
         role: 'STORE_ADMIN',
       },
-      storeStatus: 'PENDING',
     });
 
+    expect(auth.isLoggedIn()).toBe(true);
     expect(auth.storeStatus()).toBe('PENDING');
-    expect(localStorage.getItem('cms_store_status')).toBe('PENDING');
     expect(auth.homeRoute()).toBe('/store-status');
   });
 

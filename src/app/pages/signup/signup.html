@@ -11,16 +11,29 @@
   </header>
 
   <hlm-card class="signup-card" aria-labelledby="signup-title">
-    <hlm-card-header class="intro">
+    <hlm-card-header class="intro" [hidden]="submitted()">
       <span class="eyebrow">STORE REGISTRATION</span>
       <h1 hlmCardTitle id="signup-title">Get started with POS System</h1>
       <p hlmCardDescription>
         Enter the owner and store details. Your store will remain pending until it is reviewed.
       </p>
     </hlm-card-header>
+    <hlm-card-header class="intro" [hidden]="!submitted()">
+      <h1 hlmCardTitle id="signup-success-title">Registration received</h1>
+      <p hlmCardDescription>
+        Your registration has been received. Confirm your email using the link we sent before
+        signing in. Your store will remain pending until it is reviewed.
+      </p>
+    </hlm-card-header>
 
     <div hlmCardContent class="signup-content">
-      <form id="signup-form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      <form
+        id="signup-form"
+        [hidden]="submitted()"
+        [formGroup]="form"
+        (ngSubmit)="submit()"
+        novalidate
+      >
         <section class="form-section" aria-labelledby="owner-heading">
           <div class="section-heading">
             <span class="step-number" aria-hidden="true">1</span>
@@ -260,13 +273,16 @@
       </form>
     </div>
 
-    <hlm-card-footer class="form-actions">
+    <hlm-card-footer class="form-actions" [hidden]="submitted()">
       <button hlmBtn type="submit" form="signup-form" [disabled]="loading()">
         {{ loading() ? 'Creating your account…' : 'Register owner and store' }}
       </button>
       <p hlmCardDescription>
         By submitting, you agree that your store will be reviewed before activation.
       </p>
+    </hlm-card-footer>
+    <hlm-card-footer class="form-actions" [hidden]="!submitted()">
+      <a hlmBtn routerLink="/login">Go to sign in</a>
     </hlm-card-footer>
   </hlm-card>
 </main>

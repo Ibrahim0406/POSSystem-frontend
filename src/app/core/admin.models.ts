@@ -1,4 +1,4 @@
-export type StoreStatus = 'ACTIVE' | 'PENDING' | 'BLOCKED';
+export type StoreStatus = 'ACTIVE' | 'PENDING' | 'BLOCKED' | 'SUSPENDED';
 export type AccountStatus = 'ACTIVE' | 'DISABLED';
 export type AdminUserRole =
   | 'ROLE_ADMIN'
