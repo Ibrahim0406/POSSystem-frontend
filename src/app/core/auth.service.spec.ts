@@ -103,6 +103,9 @@ describe('AuthService', () => {
     auth.login('owner@example.com', 'password').subscribe();
     http.expectOne('/auth/signin').flush({
       jwt: 'pending-token',
+      refreshToken: 'pending-refresh-token',
+      expiresIn: 900,
+      refreshTokenExpiresAt: '2027-01-01T00:00:00Z',
       storeStatus: 'PENDING',
       user: {
         id: 1,
@@ -115,6 +118,8 @@ describe('AuthService', () => {
     expect(auth.isLoggedIn()).toBe(true);
     expect(auth.storeStatus()).toBe('PENDING');
     expect(auth.homeRoute()).toBe('/store-status');
+    expect(localStorage.getItem('cms_jwt')).toBe('pending-token');
+    expect(localStorage.getItem('cms_refresh_token')).toBe('pending-refresh-token');
   });
 
   it('routes a blocked tenant account to the store status page', () => {
@@ -245,13 +250,28 @@ describe('AuthService', () => {
   });
 
   it('logout clears auth keys and tenant-scoped localStorage state', () => {
-    localStorage.setItem('cms_jwt', 'token');
-    localStorage.setItem('cms_user', '{}');
+    auth.login('owner@example.com', 'password').subscribe();
+    http.expectOne('/auth/signin').flush({
+      jwt: 'token',
+      refreshToken: 'refresh-token',
+      user: {
+        id: 1,
+        fullName: 'Owner',
+        email: 'owner@example.com',
+        role: 'STORE_ADMIN',
+      },
+    });
     localStorage.setItem('cms_store_status', 'ACTIVE');
     localStorage.setItem('cms_cart', 'tenant-data');
     auth.logout();
 
+    const logoutRequest = http.expectOne('/auth/logout');
+    expect(logoutRequest.request.body).toEqual({ refreshToken: 'refresh-token' });
+    expect(auth.isLoggedIn()).toBe(true);
+    logoutRequest.flush({});
+
     expect(localStorage.getItem('cms_jwt')).toBeNull();
+    expect(localStorage.getItem('cms_refresh_token')).toBeNull();
     expect(localStorage.getItem('cms_user')).toBeNull();
     expect(localStorage.getItem('cms_store_status')).toBeNull();
     expect(localStorage.getItem('cms_cart')).toBeNull();

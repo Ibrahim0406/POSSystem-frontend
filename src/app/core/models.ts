@@ -120,6 +120,9 @@ export interface RefundRequest {
 
 export interface AuthResponse {
   jwt?: string;
+  refreshToken?: string;
+  expiresIn?: number;
+  refreshTokenExpiresAt?: string;
   message?: string;
   storeStatus?: StoreStatus | null;
   user: {
@@ -131,6 +134,11 @@ export interface AuthResponse {
     storeId?: number | null;
     storeStatus?: StoreStatus | null;
   };
+}
+
+export interface RefreshResponse {
+  jwt: string;
+  refreshToken: string;
 }
 
 export interface SignupResponse {
