@@ -1,21 +1,21 @@
 import { HttpInterceptorFn } from '@angular/common/http';
 import { inject } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
-import { catchError, throwError } from 'rxjs';
+import { catchError, switchMap, throwError } from 'rxjs';
 import { AuthService } from './auth.service';
 
 export const authInterceptor: HttpInterceptorFn = (req, next) => {
   const auth = inject(AuthService);
   const token = auth.token();
   const requestToken = token;
+  const isAuthRequest = req.url.startsWith('/auth/');
 
-  // Backend ocekuje "Bearer <jwt>" (JWTValidator radi substring(7))
   const authReq =
-    token && !req.url.startsWith('/auth')
+    token && !isAuthRequest
       ? req.clone({ setHeaders: { Authorization: `Bearer ${token}` } })
       : req;
 
-  if (!token && !req.url.startsWith('/auth')) {
+  if (!token && !isAuthRequest) {
     return throwError(
       () =>
         new HttpErrorResponse({
@@ -29,15 +29,26 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
 
   return next(authReq).pipe(
     catchError((err) => {
-      if (
-        err.status === 401 &&
-        !req.url.startsWith('/auth') &&
-        auth.isLoggedIn() &&
-        auth.token() === requestToken
-      ) {
-        auth.logout();
+      if (err.status !== 401 || isAuthRequest || !auth.isLoggedIn()) {
+        return throwError(() => err);
       }
-      return throwError(() => err);
+
+      const currentToken = auth.token();
+      if (!currentToken) return throwError(() => err);
+
+      const retryWithToken = (jwt: string) =>
+        next(req.clone({ setHeaders: { Authorization: `Bearer ${jwt}` } })).pipe(
+          catchError((retryError) => {
+            if (retryError.status === 401 && auth.token() === jwt) auth.expireSession();
+            return throwError(() => retryError);
+          }),
+        );
+
+      if (currentToken !== requestToken) return retryWithToken(currentToken);
+
+      return auth.refreshSession().pipe(
+        switchMap((jwt) => retryWithToken(auth.token() ?? jwt)),
+      );
     }),
   );
 };
