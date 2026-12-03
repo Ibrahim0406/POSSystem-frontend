@@ -12,6 +12,7 @@ import { toDate } from '../../core/loyalty';
 import { RefundService } from '../../core/refund.service';
 import { ShiftReportService } from '../../core/shift-report.service';
 import { apiErrorMessage } from '../../core/api-error-message';
+import { apiValidationErrors } from '../../core/api-validation';
 
 @Component({
   selector: 'app-refund',
@@ -42,6 +43,7 @@ export class Refund {
   readonly refundedOrderIds = signal<Set<number>>(new Set());
   readonly returnReason = signal('');
   readonly refundAmount = signal<number | null>(null);
+  readonly fieldErrors = signal<{ amount?: string; reason?: string }>({});
   readonly confirming = signal(false);
   readonly saving = signal(false);
   readonly successMessage = signal('');
@@ -220,6 +222,7 @@ export class Refund {
     this.selectedOrder.set(order);
     this.refundAmount.set(order.totalAmount);
     this.returnReason.set('');
+    this.fieldErrors.set({});
     this.confirming.set(false);
     this.successMessage.set('');
   }
@@ -240,6 +243,12 @@ export class Refund {
   setRefundAmount(event: Event) {
     const value = (event.target as HTMLInputElement).value;
     this.refundAmount.set(value === '' ? null : Number(value));
+    this.fieldErrors.update(({ reason }) => ({ reason }));
+  }
+
+  setReturnReason(value: string) {
+    this.returnReason.set(value);
+    this.fieldErrors.update(({ amount }) => ({ amount }));
   }
 
   showConfirmation() {
@@ -267,6 +276,7 @@ export class Refund {
     if (this.refundedOrderIds().has(order.id) || this.saving()) return;
 
     this.error.set('');
+    this.fieldErrors.set({});
     this.saving.set(true);
     const scope = this.auth.scopeKey();
     this.refundsApi
@@ -298,7 +308,19 @@ export class Refund {
         error: (error: unknown) => {
           if (scope !== this.auth.scopeKey()) return;
           this.saving.set(false);
-          this.error.set(this.refundErrorMessage(error));
+          const errors = apiValidationErrors(error);
+          const amountError = errors?.['amount'] ?? errors?.['refundAmount'];
+          const reasonError = errors?.['reason'];
+          this.fieldErrors.set({
+            ...(amountError ? { amount: amountError } : {}),
+            ...(reasonError ? { reason: reasonError } : {}),
+          });
+          const mappedFields = new Set(['amount', 'refundAmount', 'reason']);
+          const fullyMapped =
+            !!errors &&
+            Object.keys(errors).length > 0 &&
+            Object.keys(errors).every((field) => mappedFields.has(field));
+          this.error.set(fullyMapped ? '' : this.refundErrorMessage(error));
           this.confirming.set(false);
           if (error instanceof HttpErrorResponse && error.status === 409) {
             this.load(true);
@@ -373,7 +395,10 @@ export class Refund {
 
   private responseMessage(error: HttpErrorResponse) {
     if (typeof error.error === 'string') return error.error;
+    if (error.error && typeof error.error.detail === 'string') return error.error.detail;
     if (error.error && typeof error.error.message === 'string') return error.error.message;
+    const errors = apiValidationErrors(error);
+    if (errors) return Object.values(errors).join(', ');
     return '';
   }
 }

@@ -58,9 +58,9 @@
                 [attr.aria-describedby]="hasError('ownerFullName') ? 'owner-full-name-error' : null"
               />
               @if (hasError('ownerFullName')) {
-                <span id="owner-full-name-error" class="field-error"
-                  >Enter the owner's full name.</span
-                >
+                <span id="owner-full-name-error" class="field-error">{{
+                  fieldError('ownerFullName')
+                }}</span>
               }
             </div>
 
@@ -78,9 +78,9 @@
                 [attr.aria-describedby]="hasError('ownerPhone') ? 'owner-phone-error' : null"
               />
               @if (hasError('ownerPhone')) {
-                <span id="owner-phone-error" class="field-error"
-                  >Enter the owner's phone number.</span
-                >
+                <span id="owner-phone-error" class="field-error">{{
+                  fieldError('ownerPhone')
+                }}</span>
               }
             </div>
 
@@ -98,7 +98,9 @@
                 [attr.aria-describedby]="hasError('ownerEmail') ? 'owner-email-error' : null"
               />
               @if (hasError('ownerEmail')) {
-                <span id="owner-email-error" class="field-error">Enter a valid email address.</span>
+                <span id="owner-email-error" class="field-error">{{
+                  fieldError('ownerEmail')
+                }}</span>
               }
             </div>
 
@@ -123,7 +125,9 @@
                 Choose a password you can remember and keep secure.
               </span>
               @if (hasError('ownerPassword')) {
-                <span id="owner-password-error" class="field-error">Enter a password.</span>
+                <span id="owner-password-error" class="field-error">{{
+                  fieldError('ownerPassword')
+                }}</span>
               }
             </div>
           </div>
@@ -153,7 +157,9 @@
                 [attr.aria-describedby]="hasError('storeBrand') ? 'store-brand-error' : null"
               />
               @if (hasError('storeBrand')) {
-                <span id="store-brand-error" class="field-error">Enter a store name.</span>
+                <span id="store-brand-error" class="field-error">{{
+                  fieldError('storeBrand')
+                }}</span>
               }
             </div>
 
@@ -170,7 +176,7 @@
                 [attr.aria-describedby]="hasError('storeType') ? 'store-type-error' : null"
               />
               @if (hasError('storeType')) {
-                <span id="store-type-error" class="field-error">Enter a store type.</span>
+                <span id="store-type-error" class="field-error">{{ fieldError('storeType') }}</span>
               }
             </div>
 
@@ -189,9 +195,9 @@
                 "
               ></textarea>
               @if (hasError('storeDescription')) {
-                <span id="store-description-error" class="field-error"
-                  >Enter a store description.</span
-                >
+                <span id="store-description-error" class="field-error">{{
+                  fieldError('storeDescription')
+                }}</span>
               }
             </div>
           </div>
@@ -221,7 +227,9 @@
                 [attr.aria-describedby]="hasError('contact.address') ? 'store-address-error' : null"
               />
               @if (hasError('contact.address')) {
-                <span id="store-address-error" class="field-error">Enter the store address.</span>
+                <span id="store-address-error" class="field-error">{{
+                  fieldError('contact.address')
+                }}</span>
               }
             </div>
 
@@ -239,9 +247,9 @@
                 [attr.aria-describedby]="hasError('contact.phone') ? 'store-phone-error' : null"
               />
               @if (hasError('contact.phone')) {
-                <span id="store-phone-error" class="field-error"
-                  >Enter the store phone number.</span
-                >
+                <span id="store-phone-error" class="field-error">{{
+                  fieldError('contact.phone')
+                }}</span>
               }
             </div>
 
@@ -259,9 +267,9 @@
                 [attr.aria-describedby]="hasError('contact.email') ? 'store-email-error' : null"
               />
               @if (hasError('contact.email')) {
-                <span id="store-email-error" class="field-error">
-                  Enter a valid email address.
-                </span>
+                <span id="store-email-error" class="field-error">{{
+                  fieldError('contact.email')
+                }}</span>
               }
             </div>
           </div>

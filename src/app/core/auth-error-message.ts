@@ -9,10 +9,16 @@ export function authErrorMessage(status: number): string {
   if (status === 409) {
     return 'An account or store with these details already exists.';
   }
+  if (status === 404) return 'The requested record could not be found.';
+  if (status === 500) return 'An unexpected server error occurred. Please try again later.';
+  if (status === 400) return 'Please check the submitted information and try again.';
   return `The request failed (HTTP ${status}). Please try again.`;
 }
 
 export function authApiMessage(error: unknown, fallback: string): string {
+  if (typeof error === 'object' && error !== null && 'status' in error && error.status === 500) {
+    return fallback;
+  }
   if (
     typeof error === 'object' &&
     error !== null &&
@@ -21,6 +27,18 @@ export function authApiMessage(error: unknown, fallback: string): string {
     error.error.trim()
   ) {
     return error.error;
+  }
+  if (
+    typeof error === 'object' &&
+    error !== null &&
+    'error' in error &&
+    typeof error.error === 'object' &&
+    error.error !== null &&
+    'detail' in error.error &&
+    typeof error.error.detail === 'string' &&
+    error.error.detail.trim()
+  ) {
+    return error.error.detail;
   }
   if (
     typeof error === 'object' &&

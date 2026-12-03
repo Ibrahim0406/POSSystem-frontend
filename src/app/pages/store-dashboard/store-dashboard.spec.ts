@@ -215,7 +215,7 @@ describe('StoreDashboard', () => {
 
     expect(fixture.componentInstance.store()).toBeNull();
     expect(fixture.componentInstance.products()).toEqual([]);
-    expect(fixture.componentInstance.actionError()).toContain('Access denied');
+    expect(fixture.componentInstance.actionError()).toContain('do not have permission');
     expect(fixture.componentInstance.notice()).toBe('');
   });
 
@@ -397,6 +397,6 @@ describe('StoreDashboard', () => {
     expect(fixture.componentInstance.branches()).toEqual([]);
     expect(fixture.componentInstance.employees()).toEqual([]);
     expect(fixture.componentInstance.orders()).toEqual([]);
-    expect(fixture.componentInstance.actionError()).toContain('Resource unavailable');
+    expect(fixture.componentInstance.actionError()).toContain('could not be found');
   });
 });

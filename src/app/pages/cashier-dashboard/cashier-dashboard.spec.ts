@@ -151,6 +151,30 @@ describe('CashierDashboard', () => {
     expect(createOrder).not.toHaveBeenCalled();
   });
 
+  it('rejects empty or non-positive order lines before sending', () => {
+    const component = TestBed.createComponent(CashierDashboard).componentInstance;
+
+    component.proceedPayment();
+    expect(createOrder).not.toHaveBeenCalled();
+
+    component.cart.set([
+      {
+        product: {
+          id: 1,
+          name: 'Coffee',
+          sku: 'CF-1',
+          sellingPrice: 0,
+          availableQuantity: 2,
+        },
+        quantity: 1,
+      },
+    ]);
+    component.proceedPayment();
+
+    expect(createOrder).not.toHaveBeenCalled();
+    expect(component.error()).toContain('positive quantity and amount');
+  });
+
   it('blocks sales without an active shift and offers to start one', () => {
     getCurrentShift.mockReturnValue(throwError(() => new HttpErrorResponse({ status: 404 })));
     const fixture = TestBed.createComponent(CashierDashboard);

@@ -11,6 +11,7 @@ import {
   authErrorMessage,
   authResponseMessage,
 } from '../../core/auth-error-message';
+import { apiFieldError, applyApiValidationErrors } from '../../core/api-validation';
 
 @Component({
   selector: 'app-login',
@@ -54,7 +55,12 @@ import {
                   autocomplete="email"
                   placeholder="name@example.com"
                   required
+                  [attr.aria-invalid]="hasError('email')"
+                  [attr.aria-describedby]="hasError('email') ? 'login-email-error' : null"
                 />
+                @if (hasError('email')) {
+                  <span id="login-email-error" class="form-error">{{ fieldError('email') }}</span>
+                }
               </div>
 
               <a class="text-link" routerLink="/forgot-password">Forgot password?</a>
@@ -69,7 +75,14 @@ import {
                   autocomplete="current-password"
                   placeholder="Enter your password"
                   required
+                  [attr.aria-invalid]="hasError('password')"
+                  [attr.aria-describedby]="hasError('password') ? 'login-password-error' : null"
                 />
+                @if (hasError('password')) {
+                  <span id="login-password-error" class="form-error">{{
+                    fieldError('password')
+                  }}</span>
+                }
               </div>
             </div>
 
@@ -101,7 +114,7 @@ import {
             type="submit"
             class="submit-button"
             form="login-form"
-            [disabled]="form.invalid || loading()"
+            [disabled]="loading()"
           >
             {{ loading() ? 'Signing in…' : 'Login' }}
           </button>
@@ -231,7 +244,21 @@ export class Login {
     password: ['', Validators.required],
   });
 
+  hasError(controlName: 'email' | 'password'): boolean {
+    return !!this.fieldError(controlName);
+  }
+
+  fieldError(controlName: 'email' | 'password'): string | null {
+    const control = this.form.controls[controlName];
+    return apiFieldError(control, control.touched);
+  }
+
   submit() {
+    if (this.form.invalid) {
+      this.form.markAllAsTouched();
+      return;
+    }
+
     const { email, password } = this.form.getRawValue();
     this.loading.set(true);
     this.error.set('');
@@ -242,9 +269,19 @@ export class Login {
         this.loading.set(false);
         this.router.navigate([this.auth.homeRoute()]);
       },
-      error: (err: { status: number }) => {
+      error: (err: unknown) => {
         this.loading.set(false);
-        if (err.status === 403) {
+        const status =
+          typeof err === 'object' &&
+          err !== null &&
+          'status' in err &&
+          typeof err.status === 'number'
+            ? err.status
+            : 0;
+        const validation = applyApiValidationErrors(this.form, err);
+        if (validation.handled) {
+          this.error.set(validation.message);
+        } else if (status === 403) {
           this.error.set(
             authApiMessage(
               err,
@@ -253,7 +290,7 @@ export class Login {
           );
           this.canResendConfirmation.set(true);
         } else {
-          this.error.set(authApiMessage(err, authErrorMessage(err.status)));
+          this.error.set(authApiMessage(err, authErrorMessage(status)));
         }
       },
     });

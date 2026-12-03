@@ -7,6 +7,8 @@ import { HlmInputImports } from '@spartan-ng/helm/input';
 import { HlmLabelImports } from '@spartan-ng/helm/label';
 import { AuthService } from '../../core/auth.service';
 import { authApiMessage, authResponseMessage } from '../../core/auth-error-message';
+import { apiFieldError, applyApiValidationErrors } from '../../core/api-validation';
+import { apiErrorMessage } from '../../core/api-error-message';
 
 @Component({
   selector: 'app-reset-password',
@@ -42,12 +44,13 @@ import { authApiMessage, authResponseMessage } from '../../core/auth-error-messa
                   formControlName="newPassword"
                   autocomplete="new-password"
                   required
+                  [attr.aria-invalid]="hasError('newPassword')"
+                  [attr.aria-describedby]="hasError('newPassword') ? 'new-password-error' : null"
                 />
-                @if (
-                  form.controls.newPassword.touched &&
-                  form.controls.newPassword.hasError('minlength')
-                ) {
-                  <span class="form-error">Password must be at least 8 characters.</span>
+                @if (hasError('newPassword')) {
+                  <span id="new-password-error" class="form-error">{{
+                    fieldError('newPassword')
+                  }}</span>
                 }
               </div>
               <div class="field">
@@ -59,12 +62,26 @@ import { authApiMessage, authResponseMessage } from '../../core/auth-error-messa
                   formControlName="confirmPassword"
                   autocomplete="new-password"
                   required
+                  [attr.aria-invalid]="
+                    hasError('confirmPassword') || form.hasError('passwordMismatch')
+                  "
+                  [attr.aria-describedby]="
+                    hasError('confirmPassword') || form.hasError('passwordMismatch')
+                      ? 'confirm-password-error'
+                      : null
+                  "
                 />
-                @if (form.controls.confirmPassword.touched && form.hasError('passwordMismatch')) {
-                  <span class="form-error">Passwords do not match.</span>
+                @if (
+                  hasError('confirmPassword') ||
+                  (form.controls.confirmPassword.touched && form.hasError('passwordMismatch'))
+                ) {
+                  <span id="confirm-password-error" class="form-error">{{
+                    fieldError('confirmPassword') ||
+                      (form.hasError('passwordMismatch') ? 'Passwords do not match.' : '')
+                  }}</span>
                 }
               </div>
-              <button hlmBtn type="submit" [disabled]="form.invalid || loading()">
+              <button hlmBtn type="submit" [disabled]="loading()">
                 {{ loading() ? 'Saving…' : 'Reset password' }}
               </button>
               @if (error()) {
@@ -121,6 +138,15 @@ export class ResetPassword {
     },
   );
 
+  hasError(controlName: 'newPassword' | 'confirmPassword'): boolean {
+    return !!this.fieldError(controlName);
+  }
+
+  fieldError(controlName: 'newPassword' | 'confirmPassword'): string | null {
+    const control = this.form.controls[controlName];
+    return apiFieldError(control, control.touched);
+  }
+
   submit(): void {
     if (!this.token || this.form.invalid) {
       this.form.markAllAsTouched();
@@ -138,8 +164,17 @@ export class ResetPassword {
       },
       error: (error: unknown) => {
         this.loading.set(false);
+        const validation = applyApiValidationErrors(this.form, error);
         this.error.set(
-          authApiMessage(error, 'This reset link is invalid, expired, or has already been used.'),
+          validation.handled
+            ? validation.message
+            : authApiMessage(
+                error,
+                apiErrorMessage(
+                  error,
+                  'This reset link is invalid, expired, or has already been used.',
+                ),
+              ),
         );
       },
     });

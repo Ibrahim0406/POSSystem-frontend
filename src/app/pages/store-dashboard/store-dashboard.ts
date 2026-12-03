@@ -16,6 +16,7 @@ import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HttpErrorResponse } from '@angular/common/http';
 import { AuthService } from '../../core/auth.service';
 import { apiErrorMessage } from '../../core/api-error-message';
+import { apiValidationErrors } from '../../core/api-validation';
 import { toDate } from '../../core/loyalty';
 import { StoreOperationsService } from '../../core/store-operations.service';
 import { CustomerService } from '../../core/customer.service';
@@ -124,6 +125,7 @@ export class StoreDashboard {
   readonly branchLoading = signal(false);
   readonly actionBusy = signal(false);
   readonly actionError = signal('');
+  readonly fieldErrors = signal<Record<string, string>>({});
   readonly notice = signal('');
   readonly showBranchForm = signal(false);
   readonly branchEditingId = signal<number | null>(null);
@@ -218,6 +220,7 @@ export class StoreDashboard {
 
   openCreateBranch(): void {
     if (!this.canCreateBranch()) return;
+    this.fieldErrors.set({});
     this.branchEditingId.set(null);
     this.branchDraft.set({ ...EMPTY_BRANCH, workingDays: [] });
     this.showBranchForm.set(true);
@@ -225,6 +228,7 @@ export class StoreDashboard {
 
   editBranch(branch: StoreBranch): void {
     if (!this.canManageBranches()) return;
+    this.fieldErrors.set({});
     this.branchEditingId.set(branch.id);
     this.branchDraft.set({
       name: branch.name ?? '',
@@ -240,6 +244,7 @@ export class StoreDashboard {
 
   updateBranchField(field: keyof BranchRequest, value: string): void {
     this.branchDraft.update((draft) => ({ ...draft, [field]: value }));
+    this.clearFieldError(field);
   }
 
   toggleWorkingDay(day: string, checked: boolean): void {
@@ -249,6 +254,7 @@ export class StoreDashboard {
         ? [...new Set([...draft.workingDays, day])]
         : draft.workingDays.filter((item) => item !== day),
     }));
+    this.clearFieldError('workingDays');
   }
 
   saveBranch(event: Event): void {
@@ -256,8 +262,23 @@ export class StoreDashboard {
     if (!this.canManageBranches()) return;
     const storeId = this.store()?.id;
     const draft = this.branchDraft();
-    if (!storeId || !draft.workingDays.length) {
-      this.actionError.set('Select at least one working day.');
+    const invalidFields: Record<string, string> = {};
+    for (const field of [
+      'name',
+      'address',
+      'phoneNumber',
+      'email',
+      'openTime',
+      'closeTime',
+    ] as const) {
+      if (!draft[field].trim()) invalidFields[field] = 'This field is required.';
+    }
+    if (!draft.workingDays.length) {
+      invalidFields['workingDays'] = 'Select at least one working day.';
+    }
+    if (!storeId || Object.keys(invalidFields).length) {
+      this.fieldErrors.set(invalidFields);
+      this.actionError.set(!storeId ? 'The store could not be identified.' : '');
       return;
     }
     const payload: BranchRequest = {
@@ -279,6 +300,7 @@ export class StoreDashboard {
 
   openCreateCategory(): void {
     if (!this.canManageCatalog()) return;
+    this.fieldErrors.set({});
     this.categoryEditing.set(null);
     this.categoryName.set('');
     this.showCategoryForm.set(true);
@@ -287,6 +309,7 @@ export class StoreDashboard {
   editCategory(category: StoreCategory): void {
     if (!this.canManageCatalog()) return;
     if (!category.id) return;
+    this.fieldErrors.set({});
     this.categoryEditing.set(category);
     this.categoryName.set(category.name);
     this.showCategoryForm.set(true);
@@ -297,7 +320,11 @@ export class StoreDashboard {
     if (!this.canManageCatalog()) return;
     const storeId = this.store()?.id;
     const name = this.categoryName().trim();
-    if (!storeId || !name) return;
+    if (!storeId || !name) {
+      this.fieldErrors.set(!name ? { name: 'Category name is required.' } : {});
+      this.actionError.set(!storeId ? 'The store could not be identified.' : '');
+      return;
+    }
     const category = this.categoryEditing();
     const request = category?.id
       ? this.api.updateCategory(category.id, { name })
@@ -310,6 +337,7 @@ export class StoreDashboard {
 
   openCreateProduct(): void {
     if (!this.canManageCatalog()) return;
+    this.fieldErrors.set({});
     this.productEditingId.set(null);
     this.productDraft.set({ ...EMPTY_PRODUCT });
     this.showProductForm.set(true);
@@ -317,6 +345,7 @@ export class StoreDashboard {
 
   editProduct(product: StoreProduct): void {
     if (!this.canManageCatalog()) return;
+    this.fieldErrors.set({});
     this.productEditingId.set(product.id);
     this.productDraft.set({
       sku: product.sku ?? '',
@@ -333,6 +362,7 @@ export class StoreDashboard {
 
   updateProductField(field: keyof ProductDraft, value: string): void {
     this.productDraft.update((draft) => ({ ...draft, [field]: value }));
+    this.clearFieldError(field);
   }
 
   saveProduct(event: Event): void {
@@ -343,22 +373,24 @@ export class StoreDashboard {
     const sellingPrice = Number(draft.sellingPrice);
     const mrp = Number(draft.mrp);
     const categoryId = Number(draft.categoryId);
+    const invalidFields: Record<string, string> = {};
+    if (!draft.sku.trim()) invalidFields['sku'] = 'SKU is required.';
+    if (!draft.name.trim()) invalidFields['name'] = 'Name is required.';
+    if (!draft.mrp.trim() || !Number.isFinite(mrp) || mrp <= 0) {
+      invalidFields['mrp'] = 'Enter an amount greater than zero.';
+    }
+    if (!draft.sellingPrice.trim() || !Number.isFinite(sellingPrice) || sellingPrice <= 0) {
+      invalidFields['sellingPrice'] = 'Enter an amount greater than zero.';
+    }
     if (
-      !storeId ||
-      !draft.sku.trim() ||
-      !draft.name.trim() ||
-      !draft.mrp.trim() ||
-      !draft.sellingPrice.trim() ||
-      !Number.isFinite(sellingPrice) ||
-      !Number.isFinite(mrp) ||
-      sellingPrice < 0 ||
-      mrp < 0 ||
-      (this.productEditingId() === null &&
-        (!draft.categoryId || !Number.isInteger(categoryId) || categoryId <= 0))
+      this.productEditingId() === null &&
+      (!draft.categoryId || !Number.isInteger(categoryId) || categoryId <= 0)
     ) {
-      this.actionError.set(
-        'Enter the required product details and a valid category ID for a new product.',
-      );
+      invalidFields['categoryId'] = 'Choose a valid category.';
+    }
+    if (!storeId || Object.keys(invalidFields).length) {
+      this.fieldErrors.set(invalidFields);
+      this.actionError.set(!storeId ? 'The store could not be identified.' : '');
       return;
     }
     const payload: Omit<StoreProduct, 'id' | 'category'> = {
@@ -382,6 +414,7 @@ export class StoreDashboard {
 
   openCreateInventory(): void {
     if (!this.selectedBranchId() || !this.canManageInventory()) return;
+    this.fieldErrors.set({});
     this.inventoryProductId.set('');
     this.inventoryQuantity.set('0');
     this.showInventoryForm.set(true);
@@ -392,15 +425,27 @@ export class StoreDashboard {
     const branchId = this.selectedBranchId();
     const productId = Number(this.inventoryProductId());
     const quantity = Number(this.inventoryQuantity());
+    const invalidFields: Record<string, string> = {};
+    if (
+      !Number.isInteger(productId) ||
+      !this.availableProducts().some((product) => product.id === productId)
+    ) {
+      invalidFields['productId'] = 'Choose a product from this store.';
+    }
+    if (!Number.isInteger(quantity) || quantity < 0) {
+      invalidFields['quantity'] = 'Enter a non-negative whole number.';
+    }
     if (
       !branchId ||
       (this.isBranchManager() && branchId !== this.auth.user()?.branchId) ||
-      !Number.isInteger(productId) ||
-      !Number.isInteger(quantity) ||
-      quantity < 0 ||
-      !this.availableProducts().some((product) => product.id === productId)
+      Object.keys(invalidFields).length
     ) {
-      this.actionError.set('Choose a product from this store and enter a valid quantity.');
+      this.fieldErrors.set(invalidFields);
+      this.actionError.set(
+        !branchId || (this.isBranchManager() && branchId !== this.auth.user()?.branchId)
+          ? 'The selected branch is unavailable.'
+          : '',
+      );
       return;
     }
     this.mutate(
@@ -415,6 +460,22 @@ export class StoreDashboard {
 
   setInventoryDraft(id: number, value: string): void {
     this.inventoryDrafts.update((drafts) => ({ ...drafts, [id]: value }));
+    this.clearFieldError(`inventoryQuantity-${id}`);
+  }
+
+  setInventoryProduct(value: string): void {
+    this.inventoryProductId.set(value);
+    this.clearFieldError('productId');
+  }
+
+  setInventoryQuantity(value: string): void {
+    this.inventoryQuantity.set(value);
+    this.clearFieldError('quantity');
+  }
+
+  setCategoryName(value: string): void {
+    this.categoryName.set(value);
+    this.clearFieldError('name');
   }
 
   saveInventoryQuantity(entry: InventoryRecord): void {
@@ -429,12 +490,20 @@ export class StoreDashboard {
     }
     const quantity = Number(this.inventoryDrafts()[entry.id] ?? entry.quantity);
     if (!Number.isInteger(quantity) || quantity < 0) {
-      this.actionError.set('Quantity must be a non-negative whole number.');
+      this.fieldErrors.set({
+        [`inventoryQuantity-${entry.id}`]: 'Enter a non-negative whole number.',
+      });
+      this.actionError.set('');
       return;
     }
-    this.mutate(this.api.updateInventory(entry.id, { quantity }), 'Stock quantity updated.', () => {
-      if (branchId) this.loadBranchData(branchId);
-    });
+    this.mutate(
+      this.api.updateInventory(entry.id, { quantity }),
+      'Stock quantity updated.',
+      () => {
+        if (branchId) this.loadBranchData(branchId);
+      },
+      { quantity: `inventoryQuantity-${entry.id}` },
+    );
   }
 
   employeeRolesForCreation(): StoreUserRole[] {
@@ -463,6 +532,7 @@ export class StoreDashboard {
 
   openCreateEmployee(): void {
     if (!this.canManageEmployees()) return;
+    this.fieldErrors.set({});
     this.employeeEditing.set(null);
     this.employeeDraft.set(blankEmployee(this.employeeRolesForCreation()[0]));
     this.showEmployeeForm.set(true);
@@ -470,6 +540,7 @@ export class StoreDashboard {
 
   editEmployee(employee: StoreEmployee): void {
     if (!this.canEditEmployee(employee)) return;
+    this.fieldErrors.set({});
     this.employeeEditing.set(employee);
     this.employeeDraft.set({
       fullName: employee.fullName,
@@ -507,6 +578,7 @@ export class StoreDashboard {
       ...draft,
       [field]: field === 'role' ? (value as StoreUserRole) : value,
     }));
+    this.clearFieldError(field);
   }
 
   saveEmployee(event: Event): void {
@@ -544,14 +616,25 @@ export class StoreDashboard {
       this.actionError.set('Store Managers can only manage Branch Managers and Branch Cashiers.');
       return;
     }
+    const invalidFields: Record<string, string> = {};
+    if (!draft.fullName.trim()) invalidFields['fullName'] = 'Full name is required.';
+    if (!draft.email.trim()) invalidFields['email'] = 'Email is required.';
+    if (!editing && !draft.password.trim()) invalidFields['password'] = 'Password is required.';
+    if (draft.password.trim() && draft.password.length < 8) {
+      invalidFields['password'] = 'Enter at least 8 characters.';
+    }
     if (
       (!this.isBranchManager() && !storeId) ||
-      !draft.fullName.trim() ||
-      !draft.email.trim() ||
-      (!editing && !draft.password.trim()) ||
+      Object.keys(invalidFields).length ||
       (!isStoreManagerRole && (!Number.isInteger(branchId) || branchId! <= 0))
     ) {
-      this.actionError.set('Complete the required employee details and select a branch.');
+      if (!isStoreManagerRole && (!Number.isInteger(branchId) || branchId! <= 0)) {
+        invalidFields['branchId'] = 'Select a branch.';
+      }
+      this.fieldErrors.set(invalidFields);
+      this.actionError.set(
+        Object.keys(invalidFields).length ? '' : 'The store could not be identified.',
+      );
       return;
     }
     const payload: StoreEmployeeRequest = {
@@ -946,10 +1029,16 @@ export class StoreDashboard {
     });
   }
 
-  private mutate<T>(request: Observable<T>, success: string, afterSuccess: () => void): void {
+  private mutate<T>(
+    request: Observable<T>,
+    success: string,
+    afterSuccess: () => void,
+    fieldMap: Record<string, string> = {},
+  ): void {
     const scope = this.auth.scopeKey();
     this.actionBusy.set(true);
     this.actionError.set('');
+    this.fieldErrors.set({});
     this.notice.set('');
     request
       .pipe(
@@ -965,6 +1054,45 @@ export class StoreDashboard {
         },
         error: (error: unknown) => {
           if (scope === this.auth.scopeKey()) {
+            const errors = apiValidationErrors(error);
+            if (errors) {
+              const mappedErrors = Object.fromEntries(
+                Object.entries(errors).map(([field, message]) => [
+                  fieldMap[field] ?? field,
+                  message,
+                ]),
+              );
+              this.fieldErrors.set(mappedErrors);
+              const knownFields = new Set([
+                'name',
+                'address',
+                'phoneNumber',
+                'email',
+                'workingDays',
+                'openTime',
+                'closeTime',
+                'sku',
+                'sellingPrice',
+                'mrp',
+                'description',
+                'brand',
+                'imageUrl',
+                'categoryId',
+                'quantity',
+                'productId',
+                'fullName',
+                'password',
+                'role',
+                'branchId',
+              ]);
+              const fullyMapped =
+                Object.keys(errors).length > 0 &&
+                Object.keys(errors).every((field) => knownFields.has(field) || field in fieldMap);
+              if (fullyMapped) {
+                this.actionError.set('');
+                return;
+              }
+            }
             this.handleError(error, 'The operation could not be completed.');
           }
         },
@@ -981,6 +1109,19 @@ export class StoreDashboard {
       this.clearTenantData();
       this.actionError.set(message);
     }
+  }
+
+  fieldError(field: string): string | null {
+    return this.fieldErrors()[field] ?? null;
+  }
+
+  private clearFieldError(field: string): void {
+    this.fieldErrors.update((errors) => {
+      if (!(field in errors)) return errors;
+      const updated = { ...errors };
+      delete updated[field];
+      return updated;
+    });
   }
 
   private rejectScopeMismatch(message: string): void {

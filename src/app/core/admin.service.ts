@@ -9,8 +9,6 @@ import {
   AdminUserCreateRequest,
   AdminUserRole,
   Branch,
-  BranchCreateRequest,
-  StoreCreateRequest,
   StoreStatus,
   SupportReport,
   SupportReportStatus,
@@ -36,10 +34,6 @@ export class AdminService {
     return this.http.get<AdminStore>(`/api/admin/stores/${id}`);
   }
 
-  createStore(store: StoreCreateRequest) {
-    return this.http.post<void>('/api/store/create', store);
-  }
-
   updateStoreStatus(id: number, status: StoreStatus) {
     const params = new HttpParams().set('status', status);
     return this.http.put<void>(`/api/store/moderate/${id}`, null, { params });
@@ -47,10 +41,6 @@ export class AdminService {
 
   getBranches(storeId: number) {
     return this.http.get<Branch[]>(`/api/branches/store/${storeId}`);
-  }
-
-  createBranch(branch: BranchCreateRequest) {
-    return this.http.post<Branch>('/api/branches/create', branch);
   }
 
   getUsers(filters: { query?: string; role?: AdminUserRole | ''; status?: AccountStatus | '' }) {
@@ -63,10 +53,6 @@ export class AdminService {
 
   createUser(user: AdminUserCreateRequest) {
     return this.http.post<AdminUser>('/api/admin/users', user);
-  }
-
-  updateUserRole(id: number, role: AdminUserRole) {
-    return this.http.patch<AdminUser>(`/api/admin/users/${id}/role`, { role });
   }
 
   updateUserStatus(id: number, status: AccountStatus) {
