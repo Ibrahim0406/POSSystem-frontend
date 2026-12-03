@@ -4,6 +4,7 @@ import { Customer } from '../core/models';
 import { CustomerService } from '../core/customer.service';
 import { HlmButton } from '@spartan-ng/helm/button/src';
 import { apiErrorMessage } from '../core/api-error-message';
+import { apiFieldError, applyApiValidationErrors, notBlankValidator } from '../core/api-validation';
 @Component({
   selector: 'app-customer-form',
   imports: [ReactiveFormsModule, HlmButton],
@@ -33,10 +34,12 @@ import { apiErrorMessage } from '../core/api-error-message';
             formControlName="fullName"
             [placeholder]="language() === 'en' ? 'e.g. Alex Morgan' : 'npr. Amar Hadžić'"
             autofocus
+            [attr.aria-invalid]="hasFieldError('fullName')"
+            [attr.aria-describedby]="hasFieldError('fullName') ? 'customer-name-error' : null"
           />
         </label>
-        @if (form.controls.fullName.touched && form.controls.fullName.invalid) {
-          <small class="err">{{ language() === 'en' ? 'Name is required.' : 'Ime je obavezno.' }}</small>
+        @if (hasFieldError('fullName')) {
+          <small id="customer-name-error" class="err">{{ fieldError('fullName') }}</small>
         }
 
         <label
@@ -45,12 +48,12 @@ import { apiErrorMessage } from '../core/api-error-message';
             formControlName="email"
             type="email"
             [placeholder]="language() === 'en' ? 'alex@example.com' : 'amar@example.com'"
+            [attr.aria-invalid]="hasFieldError('email')"
+            [attr.aria-describedby]="hasFieldError('email') ? 'customer-email-error' : null"
           />
         </label>
-        @if (form.controls.email.touched && form.controls.email.invalid) {
-          <small class="err">
-            {{ language() === 'en' ? 'Enter a valid email address.' : 'Unesite ispravan email.' }}
-          </small>
+        @if (hasFieldError('email')) {
+          <small id="customer-email-error" class="err">{{ fieldError('email') }}</small>
         }
 
         <label
@@ -59,7 +62,7 @@ import { apiErrorMessage } from '../core/api-error-message';
         </label>
 
         @if (error()) {
-          <div class="alert">{{ error() }}</div>
+          <div class="alert" role="alert">{{ error() }}</div>
         }
 
         <div class="actions">
@@ -139,10 +142,29 @@ export class CustomerForm {
   error = signal('');
 
   form = this.fb.nonNullable.group({
-    fullName: ['', Validators.required],
+    fullName: ['', [Validators.required, notBlankValidator]],
     email: ['', Validators.email],
     phone: [''],
   });
+
+  hasFieldError(controlName: 'fullName' | 'email'): boolean {
+    return !!this.fieldError(controlName);
+  }
+
+  fieldError(controlName: 'fullName' | 'email'): string | null {
+    const control = this.form.controls[controlName];
+    const message = apiFieldError(control, control.touched);
+    if (message) {
+      if (message === 'This field is required.') {
+        return this.language() === 'en' ? 'Name is required.' : 'Ime je obavezno.';
+      }
+      if (message === 'Enter a valid email address.') {
+        return this.language() === 'en' ? message : 'Unesite ispravan email.';
+      }
+      return message;
+    }
+    return null;
+  }
 
   ngOnInit() {
     const c = this.customer();
@@ -176,13 +198,16 @@ export class CustomerForm {
       },
       error: (error: unknown) => {
         this.saving.set(false);
+        const validation = applyApiValidationErrors(this.form, error);
         this.error.set(
-          apiErrorMessage(
-            error,
-            this.language() === 'en'
-              ? 'Could not save the customer. Please try again.'
-              : 'Spremanje nije uspjelo. Pokušajte ponovo.',
-          ),
+          validation.handled
+            ? validation.message
+            : apiErrorMessage(
+                error,
+                this.language() === 'en'
+                  ? 'Could not save the customer. Please try again.'
+                  : 'Spremanje nije uspjelo. Pokušajte ponovo.',
+              ),
         );
       },
     });

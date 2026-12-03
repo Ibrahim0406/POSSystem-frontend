@@ -92,7 +92,9 @@
                     <td class="amount-cell">{{ item.price | currency: 'EUR' }}</td>
                   </tr>
                 } @empty {
-                  <tr><td colspan="4" class="empty-row">No items in this order.</td></tr>
+                  <tr>
+                    <td colspan="4" class="empty-row">No items in this order.</td>
+                  </tr>
                 }
               </tbody>
             </table>
@@ -147,11 +149,23 @@
                 [max]="order.totalAmount"
                 [value]="refundAmount() ?? ''"
                 [attr.aria-label]="'Refund amount for order #' + order.id"
+                [attr.aria-invalid]="
+                  !!fieldErrors().amount || (refundAmount() != null && !refundAmountValid())
+                "
+                [attr.aria-describedby]="
+                  fieldErrors().amount || (refundAmount() != null && !refundAmountValid())
+                    ? 'refund-amount-error'
+                    : null
+                "
                 (input)="setRefundAmount($event)"
               />
             </label>
-            @if (refundAmount() != null && !refundAmountValid()) {
-              <p class="validation-message" role="alert">
+            @if (fieldErrors().amount) {
+              <p id="refund-amount-error" class="validation-message" role="alert">
+                {{ fieldErrors().amount }}
+              </p>
+            } @else if (refundAmount() != null && !refundAmountValid()) {
+              <p id="refund-amount-error" class="validation-message" role="alert">
                 Refund amount must be greater than zero and cannot exceed
                 {{ order.totalAmount | currency: 'EUR' }}.
               </p>
@@ -162,18 +176,22 @@
                 rows="3"
                 placeholder="Enter the reason for this refund"
                 [value]="returnReason()"
-                (input)="returnReason.set($any($event.target).value)"
+                [attr.aria-invalid]="!!fieldErrors().reason"
+                [attr.aria-describedby]="fieldErrors().reason ? 'refund-reason-error' : null"
+                (input)="setReturnReason($any($event.target).value)"
               ></textarea>
             </label>
+            @if (fieldErrors().reason) {
+              <p id="refund-reason-error" class="validation-message" role="alert">
+                {{ fieldErrors().reason }}
+              </p>
+            }
             <button
               hlmBtn
               type="button"
               class="process-button"
               [disabled]="
-                !refundAmountValid() ||
-                !returnReason().trim() ||
-                !canProcessRefund() ||
-                saving()
+                !refundAmountValid() || !returnReason().trim() || !canProcessRefund() || saving()
               "
               (click)="showConfirmation()"
             >
@@ -268,12 +286,11 @@
                   <td>{{ date(order.createdAt) | date: 'dd MMM yyyy, HH:mm' }}</td>
                   <td>{{ customerName(order) }}</td>
                   <td class="amount-cell">{{ order.totalAmount | currency: 'EUR' }}</td>
-                  <td><span class="payment-tag">{{ paymentLabel(order.paymentType) }}</span></td>
                   <td>
-                    <span
-                      class="refund-status"
-                      [class.refunded]="refundedOrderIds().has(order.id)"
-                    >
+                    <span class="payment-tag">{{ paymentLabel(order.paymentType) }}</span>
+                  </td>
+                  <td>
+                    <span class="refund-status" [class.refunded]="refundedOrderIds().has(order.id)">
                       {{ refundedOrderIds().has(order.id) ? 'Refunded' : 'Not refunded' }}
                     </span>
                   </td>

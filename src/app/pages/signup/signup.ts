@@ -6,7 +6,13 @@ import { HlmCardImports } from '@spartan-ng/helm/card';
 import { HlmInputImports } from '@spartan-ng/helm/input';
 import { HlmLabelImports } from '@spartan-ng/helm/label';
 import { AuthService } from '../../core/auth.service';
-import { authErrorMessage } from '../../core/auth-error-message';
+import { authApiMessage, authErrorMessage } from '../../core/auth-error-message';
+import {
+  apiFieldError,
+  applyApiValidationErrors,
+  notBlankValidator,
+} from '../../core/api-validation';
+import { apiErrorMessage } from '../../core/api-error-message';
 
 @Component({
   selector: 'app-signup',
@@ -30,23 +36,27 @@ export class Signup {
   readonly error = signal('');
   readonly submitted = signal(false);
   readonly form = this.fb.nonNullable.group({
-    ownerFullName: ['', Validators.required],
+    ownerFullName: ['', [Validators.required, notBlankValidator]],
     ownerEmail: ['', [Validators.required, Validators.email]],
-    ownerPassword: ['', Validators.required],
-    ownerPhone: ['', Validators.required],
-    storeBrand: ['', Validators.required],
-    storeDescription: ['', Validators.required],
-    storeType: ['', Validators.required],
+    ownerPassword: ['', [Validators.required, Validators.minLength(8)]],
+    ownerPhone: ['', [Validators.required, notBlankValidator]],
+    storeBrand: ['', [Validators.required, notBlankValidator]],
+    storeDescription: ['', [Validators.required, notBlankValidator]],
+    storeType: ['', [Validators.required, notBlankValidator]],
     contact: this.fb.nonNullable.group({
-      address: ['', Validators.required],
-      phone: ['', Validators.required],
+      address: ['', [Validators.required, notBlankValidator]],
+      phone: ['', [Validators.required, notBlankValidator]],
       email: ['', [Validators.required, Validators.email]],
     }),
   });
 
   hasError(controlPath: string): boolean {
+    return !!this.fieldError(controlPath);
+  }
+
+  fieldError(controlPath: string): string | null {
     const control = this.form.get(controlPath);
-    return !!control && control.invalid && control.touched;
+    return apiFieldError(control, !!control?.touched);
   }
 
   submit() {
@@ -62,9 +72,21 @@ export class Signup {
         this.loading.set(false);
         this.submitted.set(true);
       },
-      error: (err: { status: number }) => {
+      error: (err: unknown) => {
         this.loading.set(false);
-        this.error.set(authErrorMessage(err.status));
+        const validation = applyApiValidationErrors(this.form, err);
+        const status =
+          typeof err === 'object' &&
+          err !== null &&
+          'status' in err &&
+          typeof err.status === 'number'
+            ? err.status
+            : 0;
+        this.error.set(
+          validation.handled
+            ? validation.message
+            : authApiMessage(err, apiErrorMessage(err, authErrorMessage(status))),
+        );
       },
     });
   }

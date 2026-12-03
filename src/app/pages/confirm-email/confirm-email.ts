@@ -7,6 +7,8 @@ import { HlmInputImports } from '@spartan-ng/helm/input';
 import { HlmLabelImports } from '@spartan-ng/helm/label';
 import { AuthService } from '../../core/auth.service';
 import { authApiMessage, authResponseMessage } from '../../core/auth-error-message';
+import { apiFieldError, applyApiValidationErrors } from '../../core/api-validation';
+import { apiErrorMessage } from '../../core/api-error-message';
 
 @Component({
   selector: 'app-confirm-email',
@@ -44,9 +46,14 @@ import { authApiMessage, authResponseMessage } from '../../core/auth-error-messa
                 formControlName="email"
                 autocomplete="email"
                 required
+                [attr.aria-invalid]="hasEmailError()"
+                [attr.aria-describedby]="hasEmailError() ? 'confirmation-email-error' : null"
               />
             </div>
-            <button hlmBtn type="submit" [disabled]="form.invalid || resending()">
+            @if (hasEmailError()) {
+              <p id="confirmation-email-error" class="form-error">{{ emailError() }}</p>
+            }
+            <button hlmBtn type="submit" [disabled]="resending()">
               {{ resending() ? 'Sending…' : 'Resend email' }}
             </button>
             @if (resendMessage()) {
@@ -95,6 +102,15 @@ export class ConfirmEmail implements OnInit {
     email: ['', [Validators.required, Validators.email]],
   });
 
+  emailError(): string | null {
+    const control = this.form.controls.email;
+    return apiFieldError(control, control.touched);
+  }
+
+  hasEmailError(): boolean {
+    return !!this.emailError();
+  }
+
   ngOnInit(): void {
     const token = this.route.snapshot.queryParamMap.get('token');
     if (!token) {
@@ -115,7 +131,10 @@ export class ConfirmEmail implements OnInit {
         this.message.set(
           authApiMessage(
             error,
-            'This confirmation link is invalid or has expired. Request a new email below.',
+            apiErrorMessage(
+              error,
+              'This confirmation link is invalid or has expired. Request a new email below.',
+            ),
           ),
         );
       },
@@ -142,8 +161,14 @@ export class ConfirmEmail implements OnInit {
       },
       error: (error: unknown) => {
         this.resending.set(false);
+        const validation = applyApiValidationErrors(this.form, error);
         this.resendError.set(
-          authApiMessage(error, 'The request could not be completed. Please try again.'),
+          validation.handled
+            ? validation.message
+            : authApiMessage(
+                error,
+                apiErrorMessage(error, 'The request could not be completed. Please try again.'),
+              ),
         );
       },
     });

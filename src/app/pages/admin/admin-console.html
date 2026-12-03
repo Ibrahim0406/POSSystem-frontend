@@ -111,176 +111,9 @@
           <div class="panel-heading">
             <div>
               <h3>Stores and branches</h3>
-              <span>Create new stores or branches.</span>
-            </div>
-            <div class="actions-cell">
-              <button hlmBtn variant="outline" type="button" (click)="toggleStoreForm()">
-                {{ showStoreForm() ? 'Cancel' : 'Add store' }}
-              </button>
-              <button hlmBtn type="button" (click)="toggleBranchForm()">
-                {{ showBranchForm() ? 'Cancel' : 'Add branch' }}
-              </button>
+              <span>Review store status and view branches.</span>
             </div>
           </div>
-
-          @if (showStoreForm()) {
-            <form class="creation-form" (submit)="createStore($event)">
-              <h3>New store</h3>
-              <p class="muted">The backend assigns the currently signed-in user as store admin.</p>
-              <div class="form-grid">
-                <label>
-                  <span>Store name</span>
-                  <input
-                    required
-                    type="text"
-                    [value]="storeDraft().brand"
-                    (input)="updateStoreDraft('brand', $any($event.target).value)"
-                  />
-                </label>
-                <label>
-                  <span>Store type</span>
-                  <input
-                    type="text"
-                    [value]="storeDraft().storeType"
-                    (input)="updateStoreDraft('storeType', $any($event.target).value)"
-                  />
-                </label>
-                <label>
-                  <span>Contact email</span>
-                  <input
-                    type="email"
-                    [value]="storeDraft().contact.email"
-                    (input)="updateStoreContact('email', $any($event.target).value)"
-                  />
-                </label>
-                <label>
-                  <span>Phone</span>
-                  <input
-                    type="tel"
-                    [value]="storeDraft().contact.phone"
-                    (input)="updateStoreContact('phone', $any($event.target).value)"
-                  />
-                </label>
-                <label class="form-span">
-                  <span>Address</span>
-                  <input
-                    type="text"
-                    [value]="storeDraft().contact.address"
-                    (input)="updateStoreContact('address', $any($event.target).value)"
-                  />
-                </label>
-                <label class="form-span">
-                  <span>Description</span>
-                  <textarea
-                    rows="3"
-                    [value]="storeDraft().description"
-                    (input)="updateStoreDraft('description', $any($event.target).value)"
-                  ></textarea>
-                </label>
-              </div>
-              <button hlmBtn type="submit" [disabled]="actionBusy() === 'create-store'">
-                Create store
-              </button>
-            </form>
-          }
-
-          @if (showBranchForm()) {
-            <div class="creation-form">
-              <h3>New branch</h3>
-              <p class="muted">
-                The current backend creates branches under the store assigned to the signed-in
-                admin. Other stores are not available in this form.
-              </p>
-              @if (branchStores().length === 0) {
-                <p class="empty-state">
-                  No store is assigned to this admin. Create a store first, or update the backend
-                  branch endpoint to let admins select any store.
-                </p>
-              } @else {
-                <label class="form-field">
-                  <span>Store</span>
-                  <select
-                    [value]="branchStoreId()"
-                    (change)="setBranchStore($any($event.target).value)"
-                  >
-                    @for (store of branchStores(); track store.id) {
-                      <option [value]="store.id">{{ store.name }}</option>
-                    }
-                  </select>
-                </label>
-                <form (submit)="createBranch($event)">
-                  <div class="form-grid">
-                    <label>
-                      <span>Branch name</span>
-                      <input
-                        required
-                        type="text"
-                        [value]="branchDraft().name"
-                        (input)="updateBranchDraft('name', $any($event.target).value)"
-                      />
-                    </label>
-                    <label>
-                      <span>Email</span>
-                      <input
-                        type="email"
-                        [value]="branchDraft().email"
-                        (input)="updateBranchDraft('email', $any($event.target).value)"
-                      />
-                    </label>
-                    <label>
-                      <span>Phone</span>
-                      <input
-                        type="tel"
-                        [value]="branchDraft().phoneNumber"
-                        (input)="updateBranchDraft('phoneNumber', $any($event.target).value)"
-                      />
-                    </label>
-                    <label>
-                      <span>Address</span>
-                      <input
-                        type="text"
-                        [value]="branchDraft().address"
-                        (input)="updateBranchDraft('address', $any($event.target).value)"
-                      />
-                    </label>
-                    <label>
-                      <span>Opening time</span>
-                      <input
-                        type="time"
-                        [value]="branchDraft().openTime"
-                        (input)="updateBranchDraft('openTime', $any($event.target).value)"
-                      />
-                    </label>
-                    <label>
-                      <span>Closing time</span>
-                      <input
-                        type="time"
-                        [value]="branchDraft().closeTime"
-                        (input)="updateBranchDraft('closeTime', $any($event.target).value)"
-                      />
-                    </label>
-                    <fieldset class="form-span working-days">
-                      <legend>Working days</legend>
-                      @for (day of workingDays; track day) {
-                        <label>
-                          <input
-                            type="checkbox"
-                            [checked]="branchDraft().workingDays.includes(day)"
-                            (change)="toggleWorkingDay(day, $any($event.target).checked)"
-                          />
-                          {{ label(day) }}
-                        </label>
-                      }
-                    </fieldset>
-                  </div>
-                  <button hlmBtn type="submit" [disabled]="actionBusy() === 'create-branch'">
-                    Create branch
-                  </button>
-                </form>
-              }
-            </div>
-          }
-
           <div class="filters">
             <label>
               <span>Search stores</span>
@@ -334,6 +167,14 @@
                       <td class="actions-cell">
                         <button hlmBtn variant="outline" type="button" (click)="openStore(store)">
                           Details
+                        </button>
+                        <button
+                          hlmBtn
+                          variant="outline"
+                          type="button"
+                          (click)="viewBranches(store)"
+                        >
+                          Branches
                         </button>
                         @if (isPlatformAdmin() && store.status === 'PENDING') {
                           <button
@@ -458,7 +299,7 @@
         <section class="panel">
           <div class="panel-heading">
             <div>
-              <h3>Users and roles</h3>
+              <h3>Users</h3>
               <span>Create accounts and assign access to a store or branch.</span>
             </div>
             <button hlmBtn type="button" variant="outline" (click)="toggleUserForm()">
@@ -483,7 +324,16 @@
                       autocomplete="name"
                       [value]="userDraft().fullName"
                       (input)="updateUserDraft('fullName', $any($event.target).value)"
+                      [attr.aria-invalid]="!!fieldError('fullName')"
+                      [attr.aria-describedby]="
+                        fieldError('fullName') ? 'user-full-name-error' : null
+                      "
                     />
+                    @if (fieldError('fullName')) {
+                      <small id="user-full-name-error" class="error-text">{{
+                        fieldError('fullName')
+                      }}</small>
+                    }
                   </label>
                   <label>
                     <span>Email</span>
@@ -494,17 +344,34 @@
                       autocomplete="email"
                       [value]="userDraft().email"
                       (input)="updateUserDraft('email', $any($event.target).value)"
+                      [attr.aria-invalid]="!!fieldError('email')"
+                      [attr.aria-describedby]="fieldError('email') ? 'user-email-error' : null"
                     />
+                    @if (fieldError('email')) {
+                      <small id="user-email-error" class="error-text">{{
+                        fieldError('email')
+                      }}</small>
+                    }
                   </label>
                   <label>
                     <span>Initial password</span>
                     <input
                       type="password"
                       required
+                      minlength="8"
                       autocomplete="new-password"
                       [value]="userDraft().password"
                       (input)="updateUserDraft('password', $any($event.target).value)"
+                      [attr.aria-invalid]="!!fieldError('password')"
+                      [attr.aria-describedby]="
+                        fieldError('password') ? 'user-password-error' : null
+                      "
                     />
+                    @if (fieldError('password')) {
+                      <small id="user-password-error" class="error-text">{{
+                        fieldError('password')
+                      }}</small>
+                    }
                   </label>
                   <label>
                     <span>Phone (optional)</span>
@@ -514,7 +381,14 @@
                       autocomplete="tel"
                       [value]="userDraft().phone || ''"
                       (input)="updateUserDraft('phone', $any($event.target).value)"
+                      [attr.aria-invalid]="!!fieldError('phone')"
+                      [attr.aria-describedby]="fieldError('phone') ? 'user-phone-error' : null"
                     />
+                    @if (fieldError('phone')) {
+                      <small id="user-phone-error" class="error-text">{{
+                        fieldError('phone')
+                      }}</small>
+                    }
                   </label>
                   <label>
                     <span>Role</span>
@@ -522,12 +396,19 @@
                       required
                       [value]="userDraft().role"
                       (change)="setCreateUserRole($any($event.target).value)"
+                      [attr.aria-invalid]="!!fieldError('role')"
+                      [attr.aria-describedby]="fieldError('role') ? 'user-role-error' : null"
                     >
                       <option value="" disabled>Select a role</option>
                       @for (role of creatableUserRoles; track role) {
                         <option [value]="role">{{ label(role) }}</option>
                       }
                     </select>
+                    @if (fieldError('role')) {
+                      <small id="user-role-error" class="error-text">{{
+                        fieldError('role')
+                      }}</small>
+                    }
                   </label>
                   <label>
                     <span>Store</span>
@@ -536,12 +417,19 @@
                       [disabled]="userStoresLoading()"
                       [value]="userDraft().storeId ?? ''"
                       (change)="setCreateUserStore($any($event.target).value)"
+                      [attr.aria-invalid]="!!fieldError('storeId')"
+                      [attr.aria-describedby]="fieldError('storeId') ? 'user-store-error' : null"
                     >
                       <option value="" disabled>Select a store</option>
                       @for (store of creatableStores(); track store.id) {
                         <option [value]="store.id">{{ store.name }}</option>
                       }
                     </select>
+                    @if (fieldError('storeId')) {
+                      <small id="user-store-error" class="error-text">{{
+                        fieldError('storeId')
+                      }}</small>
+                    }
                     @if (userStoresLoading()) {
                       <small>Loading stores…</small>
                     } @else if (creatableStores().length === 0) {
@@ -556,12 +444,21 @@
                         [disabled]="userDraft().storeId == null || userBranchesLoading()"
                         [value]="userDraft().branchId ?? ''"
                         (change)="setCreateUserBranch($any($event.target).value)"
+                        [attr.aria-invalid]="!!fieldError('branchId')"
+                        [attr.aria-describedby]="
+                          fieldError('branchId') ? 'user-branch-error' : null
+                        "
                       >
                         <option value="">Select a branch</option>
                         @for (branch of userBranches(); track branch.id) {
                           <option [value]="branch.id">{{ branch.name }}</option>
                         }
                       </select>
+                      @if (fieldError('branchId')) {
+                        <small id="user-branch-error" class="error-text">{{
+                          fieldError('branchId')
+                        }}</small>
+                      }
                       @if (userBranchesLoading()) {
                         <small>Loading branches…</small>
                       } @else if (userBranchesError()) {
@@ -577,9 +474,7 @@
                     hlmBtn
                     type="submit"
                     [disabled]="
-                      actionBusy() === 'create-user' ||
-                      userStoresLoading() ||
-                      userBranchesLoading()
+                      actionBusy() === 'create-user' || userStoresLoading() || userBranchesLoading()
                     "
                   >
                     {{ actionBusy() === 'create-user' ? 'Creating…' : 'Create user' }}
@@ -649,22 +544,7 @@
                         <strong>{{ user.fullName }}</strong
                         ><small>{{ user.email }}</small>
                       </td>
-                      <td>
-                        <select
-                          [attr.aria-label]="'Change role for ' + user.email"
-                          [disabled]="isSelf(user)"
-                          (change)="setUserRoleDraft(user.id, $any($event.target).value)"
-                        >
-                          @for (role of userRoles; track role) {
-                            <option
-                              [value]="role"
-                              [selected]="role === (userRoleDrafts()[user.id] || user.role)"
-                            >
-                              {{ label(role) }}
-                            </option>
-                          }
-                        </select>
-                      </td>
+                      <td>{{ label(user.role) }}</td>
                       <td>
                         <span class="status" [class]="statusClass(user.status)">{{
                           label(user.status)
@@ -678,19 +558,6 @@
                         {{ user.lastLogin ? (user.lastLogin | date: 'dd MMM yyyy, HH:mm') : '—' }}
                       </td>
                       <td class="actions-cell">
-                        @if (
-                          !isSelf(user) && (userRoleDrafts()[user.id] || user.role) !== user.role
-                        ) {
-                          <button
-                            hlmBtn
-                            variant="outline"
-                            type="button"
-                            [disabled]="actionBusy() === 'role:' + user.id"
-                            (click)="updateUserRole(user)"
-                          >
-                            Save role
-                          </button>
-                        }
                         @if (!isSelf(user)) {
                           <button
                             hlmBtn

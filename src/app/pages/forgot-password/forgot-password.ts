@@ -7,6 +7,8 @@ import { HlmInputImports } from '@spartan-ng/helm/input';
 import { HlmLabelImports } from '@spartan-ng/helm/label';
 import { AuthService } from '../../core/auth.service';
 import { authApiMessage, authResponseMessage } from '../../core/auth-error-message';
+import { apiFieldError, applyApiValidationErrors } from '../../core/api-validation';
+import { apiErrorMessage } from '../../core/api-error-message';
 
 @Component({
   selector: 'app-forgot-password',
@@ -38,9 +40,14 @@ import { authApiMessage, authResponseMessage } from '../../core/auth-error-messa
                 formControlName="email"
                 autocomplete="email"
                 required
+                [attr.aria-invalid]="hasEmailError()"
+                [attr.aria-describedby]="hasEmailError() ? 'forgot-email-error' : null"
               />
             </div>
-            <button hlmBtn type="submit" [disabled]="form.invalid || loading()">
+            @if (hasEmailError()) {
+              <p id="forgot-email-error" class="form-error">{{ emailError() }}</p>
+            }
+            <button hlmBtn type="submit" [disabled]="loading()">
               {{ loading() ? 'Sending…' : 'Send reset link' }}
             </button>
             @if (message()) {
@@ -87,6 +94,15 @@ export class ForgotPassword {
     email: ['', [Validators.required, Validators.email]],
   });
 
+  emailError(): string | null {
+    const control = this.form.controls.email;
+    return apiFieldError(control, control.touched);
+  }
+
+  hasEmailError(): boolean {
+    return !!this.emailError();
+  }
+
   submit(): void {
     if (this.form.invalid) {
       this.form.markAllAsTouched();
@@ -107,8 +123,14 @@ export class ForgotPassword {
       },
       error: (error: unknown) => {
         this.loading.set(false);
+        const validation = applyApiValidationErrors(this.form, error);
         this.error.set(
-          authApiMessage(error, 'The request could not be completed. Please try again.'),
+          validation.handled
+            ? validation.message
+            : authApiMessage(
+                error,
+                apiErrorMessage(error, 'The request could not be completed. Please try again.'),
+              ),
         );
       },
     });

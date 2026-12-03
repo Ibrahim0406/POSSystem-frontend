@@ -207,43 +207,94 @@
                   required
                   [value]="branchDraft().name"
                   (input)="updateBranchField('name', $any($event.target).value)"
-              /></label>
+                  [attr.aria-invalid]="!!fieldError('name')"
+                  [attr.aria-describedby]="fieldError('name') ? 'branch-name-error' : null"
+                />
+                @if (fieldError('name')) {
+                  <small id="branch-name-error" class="field-error">{{ fieldError('name') }}</small>
+                }
+              </label>
               <label
                 >Address<input
                   required
                   [value]="branchDraft().address"
                   (input)="updateBranchField('address', $any($event.target).value)"
-              /></label>
+                  [attr.aria-invalid]="!!fieldError('address')"
+                  [attr.aria-describedby]="fieldError('address') ? 'branch-address-error' : null"
+                />
+                @if (fieldError('address')) {
+                  <small id="branch-address-error" class="field-error">{{
+                    fieldError('address')
+                  }}</small>
+                }
+              </label>
               <label
                 >Phone<input
                   required
                   [value]="branchDraft().phoneNumber"
                   (input)="updateBranchField('phoneNumber', $any($event.target).value)"
-              /></label>
+                  [attr.aria-invalid]="!!fieldError('phoneNumber')"
+                  [attr.aria-describedby]="fieldError('phoneNumber') ? 'branch-phone-error' : null"
+                />
+                @if (fieldError('phoneNumber')) {
+                  <small id="branch-phone-error" class="field-error">{{
+                    fieldError('phoneNumber')
+                  }}</small>
+                }
+              </label>
               <label
                 >Email<input
                   required
                   type="email"
                   [value]="branchDraft().email"
                   (input)="updateBranchField('email', $any($event.target).value)"
-              /></label>
+                  [attr.aria-invalid]="!!fieldError('email')"
+                  [attr.aria-describedby]="fieldError('email') ? 'branch-email-error' : null"
+                />
+                @if (fieldError('email')) {
+                  <small id="branch-email-error" class="field-error">{{
+                    fieldError('email')
+                  }}</small>
+                }
+              </label>
               <label
                 >Opens<input
                   required
                   type="time"
                   [value]="branchDraft().openTime"
                   (input)="updateBranchField('openTime', $any($event.target).value)"
-              /></label>
+                  [attr.aria-invalid]="!!fieldError('openTime')"
+                  [attr.aria-describedby]="fieldError('openTime') ? 'branch-open-time-error' : null"
+                />
+                @if (fieldError('openTime')) {
+                  <small id="branch-open-time-error" class="field-error">{{
+                    fieldError('openTime')
+                  }}</small>
+                }
+              </label>
               <label
                 >Closes<input
                   required
                   type="time"
                   [value]="branchDraft().closeTime"
                   (input)="updateBranchField('closeTime', $any($event.target).value)"
-              /></label>
+                  [attr.aria-invalid]="!!fieldError('closeTime')"
+                  [attr.aria-describedby]="
+                    fieldError('closeTime') ? 'branch-close-time-error' : null
+                  "
+                />
+                @if (fieldError('closeTime')) {
+                  <small id="branch-close-time-error" class="field-error">{{
+                    fieldError('closeTime')
+                  }}</small>
+                }
+              </label>
             </div>
             <fieldset class="days">
               <legend>Working days</legend>
+              @if (fieldError('workingDays')) {
+                <small class="field-error" role="alert">{{ fieldError('workingDays') }}</small>
+              }
               @for (day of workingDays; track day) {
                 <label class="check">
                   <input
@@ -348,8 +399,15 @@
                   <input
                     required
                     [value]="categoryName()"
-                    (input)="categoryName.set($any($event.target).value)"
+                    (input)="setCategoryName($any($event.target).value)"
+                    [attr.aria-invalid]="!!fieldError('name')"
+                    [attr.aria-describedby]="fieldError('name') ? 'category-name-error' : null"
                   />
+                  @if (fieldError('name')) {
+                    <small id="category-name-error" class="field-error">{{
+                      fieldError('name')
+                    }}</small>
+                  }
                 </label>
                 <div class="actions">
                   <button
@@ -411,48 +469,103 @@
                   required
                   [value]="productDraft().sku"
                   (input)="updateProductField('sku', $any($event.target).value)"
-              /></label>
+                  [attr.aria-invalid]="!!fieldError('sku')"
+                  [attr.aria-describedby]="fieldError('sku') ? 'product-sku-error' : null"
+                />
+                @if (fieldError('sku')) {
+                  <small id="product-sku-error" class="field-error">{{ fieldError('sku') }}</small>
+                }
+              </label>
               <label
                 >Name<input
                   required
                   [value]="productDraft().name"
                   (input)="updateProductField('name', $any($event.target).value)"
-              /></label>
+                  [attr.aria-invalid]="!!fieldError('name')"
+                  [attr.aria-describedby]="fieldError('name') ? 'product-name-error' : null"
+                />
+                @if (fieldError('name')) {
+                  <small id="product-name-error" class="field-error">{{
+                    fieldError('name')
+                  }}</small>
+                }
+              </label>
               <label
                 >Retail price<input
                   required
                   type="number"
-                  min="0"
+                  min="0.01"
                   step="0.01"
                   [value]="productDraft().sellingPrice"
                   (input)="updateProductField('sellingPrice', $any($event.target).value)"
-              /></label>
+                  [attr.aria-invalid]="!!fieldError('sellingPrice')"
+                  [attr.aria-describedby]="
+                    fieldError('sellingPrice') ? 'product-selling-price-error' : null
+                  "
+                />
+                @if (fieldError('sellingPrice')) {
+                  <small id="product-selling-price-error" class="field-error">{{
+                    fieldError('sellingPrice')
+                  }}</small>
+                }
+              </label>
               <label
                 >MRP<input
                   required
                   type="number"
-                  min="0"
+                  min="0.01"
                   step="0.01"
                   [value]="productDraft().mrp"
                   (input)="updateProductField('mrp', $any($event.target).value)"
-              /></label>
+                  [attr.aria-invalid]="!!fieldError('mrp')"
+                  [attr.aria-describedby]="fieldError('mrp') ? 'product-mrp-error' : null"
+                />
+                @if (fieldError('mrp')) {
+                  <small id="product-mrp-error" class="field-error">{{ fieldError('mrp') }}</small>
+                }
+              </label>
               <label
                 >Brand<input
                   [value]="productDraft().brand"
                   (input)="updateProductField('brand', $any($event.target).value)"
-              /></label>
+                  [attr.aria-invalid]="!!fieldError('brand')"
+                  [attr.aria-describedby]="fieldError('brand') ? 'product-brand-error' : null"
+                />
+                @if (fieldError('brand')) {
+                  <small id="product-brand-error" class="field-error">{{
+                    fieldError('brand')
+                  }}</small>
+                }
+              </label>
               <label
                 >Image URL<input
                   type="url"
                   [value]="productDraft().imageUrl"
                   (input)="updateProductField('imageUrl', $any($event.target).value)"
-              /></label>
+                  [attr.aria-invalid]="!!fieldError('imageUrl')"
+                  [attr.aria-describedby]="fieldError('imageUrl') ? 'product-image-error' : null"
+                />
+                @if (fieldError('imageUrl')) {
+                  <small id="product-image-error" class="field-error">{{
+                    fieldError('imageUrl')
+                  }}</small>
+                }
+              </label>
               <label class="wide"
                 >Description<textarea
                   rows="2"
                   [value]="productDraft().description"
                   (input)="updateProductField('description', $any($event.target).value)"
+                  [attr.aria-invalid]="!!fieldError('description')"
+                  [attr.aria-describedby]="
+                    fieldError('description') ? 'product-description-error' : null
+                  "
                 ></textarea>
+                @if (fieldError('description')) {
+                  <small id="product-description-error" class="field-error">{{
+                    fieldError('description')
+                  }}</small>
+                }
               </label>
               <label class="wide">
                 Category ID
@@ -462,7 +575,16 @@
                   [required]="!productEditingId()"
                   [value]="productDraft().categoryId"
                   (input)="updateProductField('categoryId', $any($event.target).value)"
+                  [attr.aria-invalid]="!!fieldError('categoryId')"
+                  [attr.aria-describedby]="
+                    fieldError('categoryId') ? 'product-category-error' : null
+                  "
                 />
+                @if (fieldError('categoryId')) {
+                  <small id="product-category-error" class="field-error">{{
+                    fieldError('categoryId')
+                  }}</small>
+                }
               </label>
             </div>
             <p class="muted">
@@ -581,7 +703,20 @@
                         step="1"
                         [value]="inventoryDrafts()[entry.id] ?? entry.quantity"
                         (input)="setInventoryDraft(entry.id, $any($event.target).value)"
+                        [attr.aria-invalid]="!!fieldError('inventoryQuantity-' + entry.id)"
+                        [attr.aria-describedby]="
+                          fieldError('inventoryQuantity-' + entry.id)
+                            ? 'inventory-quantity-' + entry.id + '-error'
+                            : null
+                        "
                       />
+                      @if (fieldError('inventoryQuantity-' + entry.id)) {
+                        <small
+                          [id]="'inventory-quantity-' + entry.id + '-error'"
+                          class="field-error"
+                          >{{ fieldError('inventoryQuantity-' + entry.id) }}</small
+                        >
+                      }
                     </td>
                     <td>{{ date(entry.lastUpdated) | date: 'medium' }}</td>
                     <td class="row-actions">
@@ -620,13 +755,22 @@
                 <select
                   required
                   [value]="inventoryProductId()"
-                  (change)="inventoryProductId.set($any($event.target).value)"
+                  (change)="setInventoryProduct($any($event.target).value)"
+                  [attr.aria-invalid]="!!fieldError('productId')"
+                  [attr.aria-describedby]="
+                    fieldError('productId') ? 'inventory-product-error' : null
+                  "
                 >
                   <option value="">Choose product</option>
                   @for (product of availableProducts(); track product.id) {
                     <option [value]="product.id">{{ product.name }} · {{ product.sku }}</option>
                   }
                 </select>
+                @if (fieldError('productId')) {
+                  <small id="inventory-product-error" class="field-error">{{
+                    fieldError('productId')
+                  }}</small>
+                }
               </label>
               <label
                 >Starting quantity<input
@@ -635,8 +779,18 @@
                   min="0"
                   step="1"
                   [value]="inventoryQuantity()"
-                  (input)="inventoryQuantity.set($any($event.target).value)"
-              /></label>
+                  (input)="setInventoryQuantity($any($event.target).value)"
+                  [attr.aria-invalid]="!!fieldError('quantity')"
+                  [attr.aria-describedby]="
+                    fieldError('quantity') ? 'inventory-quantity-error' : null
+                  "
+                />
+                @if (fieldError('quantity')) {
+                  <small id="inventory-quantity-error" class="field-error">{{
+                    fieldError('quantity')
+                  }}</small>
+                }
+              </label>
             </div>
             <div class="actions">
               <button hlmBtn variant="outline" type="button" (click)="showInventoryForm.set(false)">
@@ -667,25 +821,51 @@
                   required
                   [value]="employeeDraft().fullName"
                   (input)="updateEmployeeField('fullName', $any($event.target).value)"
-              /></label>
+                  [attr.aria-invalid]="!!fieldError('fullName')"
+                  [attr.aria-describedby]="fieldError('fullName') ? 'employee-name-error' : null"
+                />
+                @if (fieldError('fullName')) {
+                  <small id="employee-name-error" class="field-error">{{
+                    fieldError('fullName')
+                  }}</small>
+                }
+              </label>
               <label
                 >Email<input
                   required
                   type="email"
                   [value]="employeeDraft().email"
                   (input)="updateEmployeeField('email', $any($event.target).value)"
-              /></label>
+                  [attr.aria-invalid]="!!fieldError('email')"
+                  [attr.aria-describedby]="fieldError('email') ? 'employee-email-error' : null"
+                />
+                @if (fieldError('email')) {
+                  <small id="employee-email-error" class="field-error">{{
+                    fieldError('email')
+                  }}</small>
+                }
+              </label>
               <label
                 >Phone<input
                   [value]="employeeDraft().phone"
                   (input)="updateEmployeeField('phone', $any($event.target).value)"
-              /></label>
+                  [attr.aria-invalid]="!!fieldError('phone')"
+                  [attr.aria-describedby]="fieldError('phone') ? 'employee-phone-error' : null"
+                />
+                @if (fieldError('phone')) {
+                  <small id="employee-phone-error" class="field-error">{{
+                    fieldError('phone')
+                  }}</small>
+                }
+              </label>
               <label>
                 Role
                 <select
                   [value]="employeeDraft().role"
                   (change)="updateEmployeeField('role', $any($event.target).value)"
                   [disabled]="isBranchManager()"
+                  [attr.aria-invalid]="!!fieldError('role')"
+                  [attr.aria-describedby]="fieldError('role') ? 'employee-role-error' : null"
                 >
                   @for (
                     role of employeeEditing() ? employeeRolesForEdit() : employeeRolesForCreation();
@@ -696,6 +876,11 @@
                     </option>
                   }
                 </select>
+                @if (fieldError('role')) {
+                  <small id="employee-role-error" class="field-error">{{
+                    fieldError('role')
+                  }}</small>
+                }
               </label>
               @if (employeeDraft().role !== 'ROLE_STORE_MANAGER' && !isBranchManager()) {
                 <label>
@@ -705,12 +890,21 @@
                     [value]="employeeDraft().branchId || selectedBranchId() || ''"
                     (change)="updateEmployeeField('branchId', $any($event.target).value)"
                     [disabled]="isBranchManager()"
+                    [attr.aria-invalid]="!!fieldError('branchId')"
+                    [attr.aria-describedby]="
+                      fieldError('branchId') ? 'employee-branch-error' : null
+                    "
                   >
                     <option value="">Choose branch</option>
                     @for (branch of branches(); track branch.id) {
                       <option [value]="branch.id">{{ branch.name }}</option>
                     }
                   </select>
+                  @if (fieldError('branchId')) {
+                    <small id="employee-branch-error" class="field-error">{{
+                      fieldError('branchId')
+                    }}</small>
+                  }
                 </label>
               }
               @if (isBranchManager()) {
@@ -724,7 +918,17 @@
                   autocomplete="new-password"
                   [value]="employeeDraft().password"
                   (input)="updateEmployeeField('password', $any($event.target).value)"
+                  [attr.minlength]="employeeEditing() ? null : 8"
+                  [attr.aria-invalid]="!!fieldError('password')"
+                  [attr.aria-describedby]="
+                    fieldError('password') ? 'employee-password-error' : null
+                  "
                 />
+                @if (fieldError('password')) {
+                  <small id="employee-password-error" class="field-error">{{
+                    fieldError('password')
+                  }}</small>
+                }
               </label>
             </div>
             <div class="actions">

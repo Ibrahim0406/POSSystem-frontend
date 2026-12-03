@@ -12,6 +12,7 @@ import { ProductService } from '../../core/product.service';
 import { StoreOperationsService } from '../../core/store-operations.service';
 import { ShiftReportService } from '../../core/shift-report.service';
 import { apiErrorMessage } from '../../core/api-error-message';
+import { apiValidationErrors } from '../../core/api-validation';
 import { toDate } from '../../core/loyalty';
 import { CustomerForm } from '../../shared/customer-form';
 
@@ -287,7 +288,7 @@ export class CashierDashboard {
               )
               .map((product) => ({
                 ...product,
-                availableQuantity: quantities.get(product.id) ?? 0,
+                availableQuantity: Math.max(0, Math.floor(quantities.get(product.id) ?? 0)),
               }));
             this.products.set(branchProducts);
             const availableProductIds = new Set(branchProducts.map((product) => product.id));
@@ -380,7 +381,8 @@ export class CashierDashboard {
     if (
       product.sellingPrice == null ||
       !Number.isFinite(product.sellingPrice) ||
-      product.availableQuantity <= 0
+      product.sellingPrice <= 0 ||
+      Math.floor(product.availableQuantity) <= 0
     ) {
       this.error.set(`${product.name} is not available in this branch.`);
       return;
@@ -389,7 +391,7 @@ export class CashierDashboard {
     this.cart.update((items) => {
       const current = items.find((item) => item.product.id === product.id);
       if (current) {
-        if (current.quantity >= product.availableQuantity) return items;
+        if (current.quantity >= Math.floor(product.availableQuantity)) return items;
         return items.map((item) =>
           item.product.id === product.id ? { ...item, product, quantity: item.quantity + 1 } : item,
         );
@@ -408,7 +410,7 @@ export class CashierDashboard {
                 ...item,
                 quantity: Math.max(
                   0,
-                  Math.min(item.product.availableQuantity, item.quantity + amount),
+                  Math.min(Math.floor(item.product.availableQuantity), item.quantity + amount),
                 ),
               }
             : item,
@@ -441,6 +443,19 @@ export class CashierDashboard {
 
   proceedPayment() {
     if (!this.cart().length || this.submitting()) return;
+    if (
+      this.cart().some(
+        ({ product, quantity }) =>
+          !Number.isInteger(quantity) ||
+          quantity <= 0 ||
+          product.sellingPrice == null ||
+          !Number.isFinite(product.sellingPrice * quantity) ||
+          product.sellingPrice * quantity <= 0,
+      )
+    ) {
+      this.error.set('Each order item must have a positive quantity and amount.');
+      return;
+    }
     if (!this.shiftActive() || this.loadingShift()) {
       this.error.set('An active shift is required to create an order.');
       return;
@@ -491,9 +506,9 @@ export class CashierDashboard {
                   ? 'Order rejected: there is not enough stock. Branch inventory was refreshed.'
                   : error.status === 409
                     ? 'Order rejected: stock or shift state changed. Shift status and branch inventory were refreshed.'
-                  : message
-                    ? `Order rejected: ${message}`
-                    : 'Order rejected: one or more items, quantities or prices are no longer valid.',
+                    : message
+                      ? `Order rejected: ${message}`
+                      : 'Order rejected: one or more items, quantities or prices are no longer valid.',
             );
             this.loadProducts();
             this.loadShift();
@@ -511,7 +526,10 @@ export class CashierDashboard {
 
   private responseMessage(error: HttpErrorResponse) {
     if (typeof error.error === 'string') return error.error;
+    if (error.error && typeof error.error.detail === 'string') return error.error.detail;
     if (error.error && typeof error.error.message === 'string') return error.error.message;
+    const errors = apiValidationErrors(error);
+    if (errors) return Object.values(errors).join(', ');
     return '';
   }
 

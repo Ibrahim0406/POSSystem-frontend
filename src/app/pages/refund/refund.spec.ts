@@ -240,6 +240,33 @@ describe('Refund', () => {
     expect(component.error()).toContain('Refund rejected: Refund amount exceeds order total.');
   });
 
+  it('associates backend refund validation errors with the matching inputs', async () => {
+    const create = vi.fn(() =>
+      throwError(
+        () =>
+          new HttpErrorResponse({
+            status: 400,
+            error: {
+              title: 'Bad Request',
+              detail: 'Request validation failed',
+              status: 400,
+              errors: { amount: 'must be positive' },
+            },
+          }),
+      ),
+    );
+    const { fixture } = configureRefund({ create });
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const component = fixture.componentInstance;
+    component.openOrder(ownOrder);
+    component.setReturnReason('Damaged');
+    component.confirmRefund();
+
+    expect(component.fieldErrors().amount).toBe('must be positive');
+    expect(component.error()).toBe('');
+  });
+
   it('opens the requested order from the order history handoff', async () => {
     const { fixture } = configureRefund({ orderId: '11' });
     fixture.detectChanges();

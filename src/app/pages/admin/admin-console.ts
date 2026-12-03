@@ -11,16 +11,16 @@ import {
   AdminUserCreateRequest,
   AdminUserRole,
   Branch,
-  BranchCreateRequest,
   CreatableAdminUserRole,
   StoreStatus,
-  StoreCreateRequest,
   SupportReport,
   SupportReportStatus,
   SystemSetting,
 } from '../../core/admin.models';
 import { AdminService } from '../../core/admin.service';
 import { AuthService } from '../../core/auth.service';
+import { apiErrorMessage } from '../../core/api-error-message';
+import { apiValidationErrors } from '../../core/api-validation';
 
 type AdminSection = 'dashboard' | 'stores' | 'users' | 'support' | 'audit' | 'settings';
 type AdminUserDraft = Omit<AdminUserCreateRequest, 'role'> & {
@@ -40,7 +40,6 @@ const CREATABLE_USER_ROLES = USER_ROLES.filter(
 const STORE_STATUSES: StoreStatus[] = ['PENDING', 'ACTIVE', 'BLOCKED'];
 const ACCOUNT_STATUSES: AccountStatus[] = ['ACTIVE', 'DISABLED'];
 const SUPPORT_STATUSES: SupportReportStatus[] = ['OPEN', 'IN_PROGRESS', 'RESOLVED', 'REJECTED'];
-const WORKING_DAYS = ['MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY', 'SUNDAY'];
 
 function isAdminUserRole(value: string): value is AdminUserRole {
   return USER_ROLES.some((role) => role === value);
@@ -66,7 +65,7 @@ export class AdminConsole {
   readonly sections: { id: AdminSection; label: string }[] = [
     { id: 'dashboard', label: 'Dashboard' },
     { id: 'stores', label: 'Stores' },
-    { id: 'users', label: 'Users & roles' },
+    { id: 'users', label: 'Users' },
     { id: 'support', label: 'Support reports' },
     { id: 'audit', label: 'Audit log' },
     { id: 'settings', label: 'System settings' },
@@ -82,6 +81,7 @@ export class AdminConsole {
   readonly loading = signal(false);
   readonly error = signal('');
   readonly actionError = signal('');
+  readonly fieldErrors = signal<Record<string, string>>({});
   readonly notice = signal('');
   readonly actionBusy = signal('');
 
@@ -92,25 +92,7 @@ export class AdminConsole {
   readonly storeDetailError = signal('');
   readonly storeQuery = signal('');
   readonly storeStatus = signal<StoreStatus | ''>('');
-  readonly showStoreForm = signal(false);
-  readonly storeDraft = signal<StoreCreateRequest>({
-    brand: '',
-    description: '',
-    storeType: '',
-    contact: { address: '', phone: '', email: '' },
-  });
-  readonly workingDays = WORKING_DAYS;
-  readonly showBranchForm = signal(false);
   readonly branchStoreId = signal<number | null>(null);
-  readonly branchDraft = signal<Omit<BranchCreateRequest, 'storeId'>>({
-    name: '',
-    address: '',
-    phoneNumber: '',
-    email: '',
-    workingDays: [],
-    openTime: '',
-    closeTime: '',
-  });
   readonly branches = signal<Branch[]>([]);
   readonly branchesLoading = signal(false);
   readonly branchesError = signal('');
@@ -119,7 +101,6 @@ export class AdminConsole {
   readonly userQuery = signal('');
   readonly userRole = signal<AdminUserRole | ''>('');
   readonly userStatus = signal<AccountStatus | ''>('');
-  readonly userRoleDrafts = signal<Record<number, AdminUserRole>>({});
   readonly showUserForm = signal(false);
   readonly userStores = signal<AdminStore[]>([]);
   readonly userStoresLoading = signal(false);
@@ -184,9 +165,9 @@ export class AdminConsole {
       .pipe(finalize(() => this.loading.set(false)))
       .subscribe({
         next: (data) => this.dashboard.set(data),
-        error: () => {
+        error: (error: unknown) => {
           this.dashboard.set(null);
-          this.error.set('Unable to load admin dashboard data. Try again.');
+          this.error.set(apiErrorMessage(error, 'Unable to load admin dashboard data. Try again.'));
         },
       });
   }
@@ -208,68 +189,28 @@ export class AdminConsole {
             else this.branches.set([]);
           }
         },
-        error: () => {
+        error: (error: unknown) => {
           this.stores.set([]);
           this.branches.set([]);
-          this.error.set('Unable to load stores. Check the backend and try again.');
+          this.error.set(
+            apiErrorMessage(error, 'Unable to load stores. Check the backend and try again.'),
+          );
         },
       });
   }
 
   branchStores(stores = this.stores()) {
-    const adminId = this.auth.user()?.id;
-    return adminId == null ? [] : stores.filter((store) => store.storeAdminId === adminId);
+    return stores;
   }
 
   branchStoreLabel() {
     return this.branchStores().find((store) => store.id === this.branchStoreId())?.name ?? '';
   }
 
-  updateStoreDraft(field: 'brand' | 'description' | 'storeType', value: string) {
-    this.storeDraft.update((draft) => ({ ...draft, [field]: value }));
-  }
-
-  updateStoreContact(field: keyof StoreCreateRequest['contact'], value: string) {
-    this.storeDraft.update((draft) => ({
-      ...draft,
-      contact: { ...draft.contact, [field]: value },
-    }));
-  }
-
-  createStore(event: Event) {
-    event.preventDefault();
-    this.runAction('create-store');
-    this.api.createStore(this.storeDraft()).subscribe({
-      next: () => {
-        this.showStoreForm.set(false);
-        this.storeDraft.set({
-          brand: '',
-          description: '',
-          storeType: '',
-          contact: { address: '', phone: '', email: '' },
-        });
-        this.api.getStores(this.storeQuery(), this.storeStatus()).subscribe({
-          next: (stores) => {
-            this.stores.set(stores);
-            const eligibleStoreId = this.branchStores(stores)[0]?.id ?? null;
-            this.branchStoreId.set(eligibleStoreId);
-            if (eligibleStoreId !== null) this.loadBranches(eligibleStoreId);
-            this.actionSuccess('Store created successfully.');
-          },
-          error: () =>
-            this.actionFailure('Store created, but the store list could not be refreshed.'),
-        });
-      },
-      error: () =>
-        this.actionFailure('Unable to create the store. Check the details and try again.'),
-    });
-  }
-
-  setBranchStore(value: string) {
-    const storeId = Number(value);
-    if (!this.branchStores().some((store) => store.id === storeId)) return;
-    this.branchStoreId.set(storeId);
-    this.loadBranches(storeId);
+  viewBranches(store: AdminStore) {
+    if (!this.branchStores().some((item) => item.id === store.id)) return;
+    this.branchStoreId.set(store.id);
+    this.loadBranches(store.id);
   }
 
   loadBranches(storeId: number) {
@@ -281,74 +222,15 @@ export class AdminConsole {
       .pipe(finalize(() => this.branchesLoading.set(false)))
       .subscribe({
         next: (branches) => this.branches.set(branches),
-        error: () => {
+        error: (error: unknown) => {
           this.branches.set([]);
-          this.branchesError.set('Unable to load branches for this store.');
+          this.branchesError.set(apiErrorMessage(error, 'Unable to load branches for this store.'));
         },
       });
   }
 
-  updateBranchDraft(
-    field: 'name' | 'address' | 'phoneNumber' | 'email' | 'openTime' | 'closeTime',
-    value: string,
-  ) {
-    this.branchDraft.update((draft) => ({ ...draft, [field]: value }));
-  }
-
-  toggleWorkingDay(day: string, checked: boolean) {
-    this.branchDraft.update((draft) => ({
-      ...draft,
-      workingDays: checked
-        ? [...new Set([...draft.workingDays, day])]
-        : draft.workingDays.filter((currentDay) => currentDay !== day),
-    }));
-  }
-
-  createBranch(event: Event) {
-    event.preventDefault();
-    const storeId = this.branchStoreId();
-    if (storeId === null || !this.branchStores().some((store) => store.id === storeId)) {
-      this.actionFailure('Select a store assigned to the current admin before creating a branch.');
-      return;
-    }
-
-    const request: BranchCreateRequest = { ...this.branchDraft(), storeId };
-    this.runAction('create-branch');
-    this.api.createBranch(request).subscribe({
-      next: () => {
-        this.branchDraft.set({
-          name: '',
-          address: '',
-          phoneNumber: '',
-          email: '',
-          workingDays: [],
-          openTime: '',
-          closeTime: '',
-        });
-        this.api.getBranches(storeId).subscribe({
-          next: (branches) => {
-            this.branches.set(branches);
-            this.actionSuccess('Branch created successfully.');
-          },
-          error: () =>
-            this.actionFailure('Branch created, but the branch list could not be refreshed.'),
-        });
-      },
-      error: () =>
-        this.actionFailure('Unable to create the branch. Check the details and try again.'),
-    });
-  }
-
   setStoreStatus(value: string) {
     this.storeStatus.set(STORE_STATUSES.find((status) => status === value) ?? '');
-  }
-
-  toggleStoreForm() {
-    this.showStoreForm.update((visible) => !visible);
-  }
-
-  toggleBranchForm() {
-    this.showBranchForm.update((visible) => !visible);
   }
 
   openStore(store: AdminStore) {
@@ -360,7 +242,8 @@ export class AdminConsole {
       .pipe(finalize(() => this.storeDetailLoading.set(false)))
       .subscribe({
         next: (details) => this.selectedStore.set(details),
-        error: () => this.storeDetailError.set('Unable to load store details.'),
+        error: (error: unknown) =>
+          this.storeDetailError.set(apiErrorMessage(error, 'Unable to load store details.')),
       });
   }
 
@@ -381,26 +264,25 @@ export class AdminConsole {
         }
         this.actionSuccess('Store status updated.');
       },
-      error: () => this.actionFailure('Unable to update the store status.'),
+      error: (error: unknown) => this.actionFailure('Unable to update the store status.', error),
     });
   }
 
   loadUsers() {
     this.startLoading();
     this.users.set([]);
-    this.userRoleDrafts.set({});
     this.api
       .getUsers({ query: this.userQuery(), role: this.userRole(), status: this.userStatus() })
       .pipe(finalize(() => this.loading.set(false)))
       .subscribe({
         next: (users) => {
           this.users.set(users);
-          this.userRoleDrafts.set(Object.fromEntries(users.map((user) => [user.id, user.role])));
         },
-        error: () => {
+        error: (error: unknown) => {
           this.users.set([]);
-          this.userRoleDrafts.set({});
-          this.error.set('Unable to load users. Check the backend and try again.');
+          this.error.set(
+            apiErrorMessage(error, 'Unable to load users. Check the backend and try again.'),
+          );
         },
       });
   }
@@ -417,6 +299,7 @@ export class AdminConsole {
     const show = !this.showUserForm();
     this.showUserForm.set(show);
     if (show) {
+      this.fieldErrors.set({});
       this.userDraft.update((draft) => ({ ...draft, role: '', branchId: undefined }));
       this.clearUserBranches();
     }
@@ -432,7 +315,10 @@ export class AdminConsole {
       .pipe(finalize(() => this.userStoresLoading.set(false)))
       .subscribe({
         next: (stores) => this.userStores.set(stores),
-        error: () => this.userStoresError.set('Unable to load stores for the new user.'),
+        error: (error: unknown) =>
+          this.userStoresError.set(
+            apiErrorMessage(error, 'Unable to load stores for the new user.'),
+          ),
       });
   }
 
@@ -442,9 +328,11 @@ export class AdminConsole {
 
   updateUserDraft(field: 'fullName' | 'email' | 'password' | 'phone', value: string) {
     this.userDraft.update((draft) => ({ ...draft, [field]: value }));
+    this.clearFieldError(field);
   }
 
   setCreateUserRole(value: string) {
+    this.clearFieldError('role');
     if (value === '') {
       this.userDraft.update((draft) => ({ ...draft, role: '', branchId: undefined }));
       this.clearUserBranches();
@@ -462,6 +350,8 @@ export class AdminConsole {
   }
 
   setCreateUserStore(value: string) {
+    this.clearFieldError('storeId');
+    this.clearFieldError('branchId');
     const storeId = Number(value);
     if (!this.creatableStores().some((store) => store.id === storeId)) {
       this.userDraft.update((draft) => ({ ...draft, storeId: undefined, branchId: undefined }));
@@ -490,9 +380,11 @@ export class AdminConsole {
         next: (branches) => {
           if (request === this.userBranchesRequest) this.userBranches.set(branches);
         },
-        error: () => {
+        error: (error: unknown) => {
           if (request === this.userBranchesRequest) {
-            this.userBranchesError.set('Unable to load branches for this store.');
+            this.userBranchesError.set(
+              apiErrorMessage(error, 'Unable to load branches for this store.'),
+            );
           }
         },
       });
@@ -506,6 +398,7 @@ export class AdminConsole {
   }
 
   setCreateUserBranch(value: string) {
+    this.clearFieldError('branchId');
     const branchId = Number(value);
     if (!this.userBranches().some((branch) => branch.id === branchId)) {
       this.userDraft.update((draft) => ({ ...draft, branchId: undefined }));
@@ -518,7 +411,8 @@ export class AdminConsole {
     event.preventDefault();
     const draft = this.userDraft();
     if (!draft.role) {
-      this.actionFailure('Select a role for the new user.');
+      this.fieldErrors.set({ role: 'Select a role.' });
+      this.actionError.set('');
       return;
     }
     const store = this.userStores().find((item) => item.id === draft.storeId);
@@ -526,11 +420,26 @@ export class AdminConsole {
       !draft.fullName.trim() ||
       !draft.email.trim() ||
       !draft.password.trim() ||
+      draft.password.length < 8 ||
       !store ||
       (this.requiresBranch(draft.role) &&
         !this.userBranches().some((branch) => branch.id === draft.branchId))
     ) {
-      this.actionFailure('Complete the user details and select a valid store or branch.');
+      this.fieldErrors.set({
+        ...(!draft.fullName.trim() ? { fullName: 'Full name is required.' } : {}),
+        ...(!draft.email.trim() ? { email: 'Email is required.' } : {}),
+        ...(!draft.password.trim()
+          ? { password: 'Password is required.' }
+          : draft.password.length < 8
+            ? { password: 'Enter at least 8 characters.' }
+            : {}),
+        ...(!store ? { storeId: 'Select a store.' } : {}),
+        ...(this.requiresBranch(draft.role) &&
+        !this.userBranches().some((branch) => branch.id === draft.branchId)
+          ? { branchId: 'Select a branch.' }
+          : {}),
+      });
+      this.actionError.set('');
       return;
     }
 
@@ -560,39 +469,22 @@ export class AdminConsole {
           .subscribe({
             next: (users) => {
               this.users.set(users);
-              this.userRoleDrafts.set(
-                Object.fromEntries(users.map((user) => [user.id, user.role])),
-              );
               this.actionSuccess('User created successfully.');
             },
-            error: () =>
-              this.actionFailure('User created, but the user list could not be refreshed.'),
+            error: (error: unknown) =>
+              this.actionFailure('User created, but the user list could not be refreshed.', error),
           });
       },
-      error: () =>
-        this.actionFailure('Unable to create the user. Check the details and try again.'),
-    });
-  }
-
-  setUserRoleDraft(userId: number, role: string) {
-    if (isAdminUserRole(role)) {
-      this.userRoleDrafts.update((drafts) => ({ ...drafts, [userId]: role }));
-    }
-  }
-
-  updateUserRole(user: AdminUser) {
-    const role = this.userRoleDrafts()[user.id] ?? user.role;
-    if (role === user.role) return;
-    this.runAction(`role:${user.id}`);
-    this.api.updateUserRole(user.id, role).subscribe({
-      next: (updated) => {
-        this.users.update((items) =>
-          items.map((item) => (item.id === updated.id ? updated : item)),
-        );
-        this.userRoleDrafts.update((drafts) => ({ ...drafts, [updated.id]: updated.role }));
-        this.actionSuccess(`Role updated for ${updated.email}.`);
-      },
-      error: () => this.actionFailure(`Unable to update the role for ${user.email}.`),
+      error: (error: unknown) =>
+        this.actionFailure('Unable to create the user. Check the details and try again.', error, [
+          'fullName',
+          'email',
+          'password',
+          'phone',
+          'role',
+          'storeId',
+          'branchId',
+        ]),
     });
   }
 
@@ -607,7 +499,8 @@ export class AdminConsole {
         );
         this.actionSuccess(`Account status updated for ${updated.email}.`);
       },
-      error: () => this.actionFailure(`Unable to update the account for ${user.email}.`),
+      error: (error: unknown) =>
+        this.actionFailure(`Unable to update the account for ${user.email}.`, error),
     });
   }
 
@@ -619,7 +512,8 @@ export class AdminConsole {
       .pipe(finalize(() => this.loading.set(false)))
       .subscribe({
         next: (reports) => this.supportReports.set(reports),
-        error: () => this.error.set('Unable to load support reports. Try again.'),
+        error: (error: unknown) =>
+          this.error.set(apiErrorMessage(error, 'Unable to load support reports. Try again.')),
       });
   }
 
@@ -641,7 +535,8 @@ export class AdminConsole {
         );
         this.actionSuccess(`Support report #${updated.id} updated.`);
       },
-      error: () => this.actionFailure(`Unable to update support report #${report.id}.`),
+      error: (error: unknown) =>
+        this.actionFailure(`Unable to update support report #${report.id}.`, error),
     });
   }
 
@@ -653,7 +548,8 @@ export class AdminConsole {
       .pipe(finalize(() => this.loading.set(false)))
       .subscribe({
         next: (logs) => this.auditLogs.set(logs),
-        error: () => this.error.set('Unable to load audit logs. Try again.'),
+        error: (error: unknown) =>
+          this.error.set(apiErrorMessage(error, 'Unable to load audit logs. Try again.')),
       });
   }
 
@@ -671,7 +567,8 @@ export class AdminConsole {
             Object.fromEntries(settings.map((setting) => [setting.key, setting.value])),
           );
         },
-        error: () => this.error.set('Unable to load system settings. Try again.'),
+        error: (error: unknown) =>
+          this.error.set(apiErrorMessage(error, 'Unable to load system settings. Try again.')),
       });
   }
 
@@ -699,7 +596,8 @@ export class AdminConsole {
         this.setSettingDraft(updated.key, updated.value);
         this.actionSuccess(`Setting "${updated.key}" updated.`);
       },
-      error: () => this.actionFailure(`Unable to update setting "${setting.key}".`),
+      error: (error: unknown) =>
+        this.actionFailure(`Unable to update setting "${setting.key}".`, error),
     });
   }
 
@@ -761,9 +659,40 @@ export class AdminConsole {
     this.notice.set(message);
   }
 
-  private actionFailure(message: string) {
+  private actionFailure(message: string, error?: unknown, fields: string[] = []) {
     this.actionBusy.set('');
+    if (error) {
+      const errors = apiValidationErrors(error);
+      if (errors && fields.length) {
+        const mapped = Object.fromEntries(
+          Object.entries(errors).filter(([field]) => fields.includes(field)),
+        );
+        this.fieldErrors.set(mapped);
+        if (
+          Object.keys(errors).length &&
+          Object.keys(mapped).length === Object.keys(errors).length
+        ) {
+          this.actionError.set('');
+          return;
+        }
+      }
+      this.actionError.set(apiErrorMessage(error, message));
+      return;
+    }
     this.actionError.set(message);
+  }
+
+  fieldError(field: string): string | null {
+    return this.fieldErrors()[field] ?? null;
+  }
+
+  private clearFieldError(field: string) {
+    this.fieldErrors.update((errors) => {
+      if (!(field in errors)) return errors;
+      const updated = { ...errors };
+      delete updated[field];
+      return updated;
+    });
   }
 
   private confirm(message: string) {

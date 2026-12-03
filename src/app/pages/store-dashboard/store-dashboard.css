@@ -324,6 +324,11 @@ td {
   font-size: 13px;
 }
 
+.field-error {
+  color: #982f2f;
+  font-size: 12px;
+}
+
 .notice {
   border-color: #cce4d5;
   color: #276247;
