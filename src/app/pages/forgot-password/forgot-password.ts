@@ -9,6 +9,7 @@ import { AuthService } from '../../core/auth.service';
 import { authApiMessage, authResponseMessage } from '../../core/auth-error-message';
 import { apiFieldError, applyApiValidationErrors } from '../../core/api-validation';
 import { apiErrorMessage } from '../../core/api-error-message';
+import { TranslatePipe } from '../../core/translate.pipe';
 
 @Component({
   selector: 'app-forgot-password',
@@ -19,20 +20,24 @@ import { apiErrorMessage } from '../../core/api-error-message';
     HlmCardImports,
     HlmInputImports,
     HlmLabelImports,
+    TranslatePipe,
   ],
   template: `
     <main class="auth-page">
       <hlm-card class="auth-card" aria-labelledby="forgot-title">
         <hlm-card-header>
-          <h1 hlmCardTitle id="forgot-title">Forgot password?</h1>
+          <h1 hlmCardTitle id="forgot-title">{{ 'Forgot password?' | t }}</h1>
           <p hlmCardDescription>
-            Enter your email and we’ll send password reset instructions if an account matches.
+            {{
+              'Enter your email and we’ll send password reset instructions if an account matches.'
+                | t
+            }}
           </p>
         </hlm-card-header>
         <div hlmCardContent>
           <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
             <div class="field">
-              <label hlmLabel for="reset-request-email">Email</label>
+              <label hlmLabel for="reset-request-email">{{ 'Email' | t }}</label>
               <input
                 id="reset-request-email"
                 type="email"
@@ -45,20 +50,20 @@ import { apiErrorMessage } from '../../core/api-error-message';
               />
             </div>
             @if (hasEmailError()) {
-              <p id="forgot-email-error" class="form-error">{{ emailError() }}</p>
+              <p id="forgot-email-error" class="form-error">{{ emailError() | t }}</p>
             }
             <button hlmBtn type="submit" [disabled]="loading()">
-              {{ loading() ? 'Sending…' : 'Send reset link' }}
+              {{ (loading() ? 'Sending…' : 'Send reset link') | t }}
             </button>
             @if (message()) {
-              <p role="status">{{ message() }}</p>
+              <p role="status">{{ message() | t }}</p>
             }
             @if (error()) {
-              <p class="form-error" role="alert">{{ error() }}</p>
+              <p class="form-error" role="alert">{{ error() | t }}</p>
             }
           </form>
         </div>
-        <hlm-card-footer><a routerLink="/login">Back to sign in</a></hlm-card-footer>
+        <hlm-card-footer><a routerLink="/login">{{ 'Back to sign in' | t }}</a></hlm-card-footer>
       </hlm-card>
     </main>
   `,

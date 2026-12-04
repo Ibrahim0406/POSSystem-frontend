@@ -9,6 +9,7 @@ import { AuthService } from '../../core/auth.service';
 import { authApiMessage, authResponseMessage } from '../../core/auth-error-message';
 import { apiFieldError, applyApiValidationErrors } from '../../core/api-validation';
 import { apiErrorMessage } from '../../core/api-error-message';
+import { TranslatePipe } from '../../core/translate.pipe';
 
 @Component({
   selector: 'app-confirm-email',
@@ -19,26 +20,27 @@ import { apiErrorMessage } from '../../core/api-error-message';
     HlmCardImports,
     HlmInputImports,
     HlmLabelImports,
+    TranslatePipe,
   ],
   template: `
     <main class="auth-page">
       <hlm-card class="auth-card" aria-labelledby="confirm-title">
         <hlm-card-header>
-          <h1 hlmCardTitle id="confirm-title">Confirm your email</h1>
+          <h1 hlmCardTitle id="confirm-title">{{ 'Confirm your email' | t }}</h1>
           @if (state() === 'loading') {
-            <p hlmCardDescription role="status">Confirming your email…</p>
+            <p hlmCardDescription role="status">{{ 'Confirming your email…' | t }}</p>
           } @else if (state() === 'success') {
             <p hlmCardDescription role="status">{{ message() }}</p>
-            <a hlmBtn routerLink="/login">Go to sign in</a>
+            <a hlmBtn routerLink="/login">{{ 'Go to sign in' | t }}</a>
           } @else {
-            <p class="form-error" role="alert">{{ message() }}</p>
+            <p class="form-error" role="alert">{{ message() | t }}</p>
           }
         </hlm-card-header>
 
         <div hlmCardContent>
           <form [formGroup]="form" (ngSubmit)="resend()" novalidate>
             <div class="field">
-              <label hlmLabel for="confirmation-email">Resend confirmation email</label>
+              <label hlmLabel for="confirmation-email">{{ 'Resend confirmation email' | t }}</label>
               <input
                 id="confirmation-email"
                 type="email"
@@ -51,16 +53,16 @@ import { apiErrorMessage } from '../../core/api-error-message';
               />
             </div>
             @if (hasEmailError()) {
-              <p id="confirmation-email-error" class="form-error">{{ emailError() }}</p>
+              <p id="confirmation-email-error" class="form-error">{{ emailError() | t }}</p>
             }
             <button hlmBtn type="submit" [disabled]="resending()">
-              {{ resending() ? 'Sending…' : 'Resend email' }}
+              {{ (resending() ? 'Sending…' : 'Resend email') | t }}
             </button>
             @if (resendMessage()) {
-              <p role="status">{{ resendMessage() }}</p>
+              <p role="status">{{ resendMessage() | t }}</p>
             }
             @if (resendError()) {
-              <p class="form-error" role="alert">{{ resendError() }}</p>
+              <p class="form-error" role="alert">{{ resendError() | t }}</p>
             }
           </form>
         </div>

@@ -5,6 +5,7 @@ import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmCardImports } from '@spartan-ng/helm/card';
 import { HlmInputImports } from '@spartan-ng/helm/input';
 import { HlmLabelImports } from '@spartan-ng/helm/label';
+import { TranslatePipe } from '../../core/translate.pipe';
 import { AuthService } from '../../core/auth.service';
 import { authApiMessage, authErrorMessage } from '../../core/auth-error-message';
 import {
@@ -23,6 +24,7 @@ import { apiErrorMessage } from '../../core/api-error-message';
     HlmCardImports,
     HlmInputImports,
     HlmLabelImports,
+    TranslatePipe,
   ],
   templateUrl: './signup.html',
   styleUrl: './signup.css',

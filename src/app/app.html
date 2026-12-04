@@ -12,7 +12,7 @@
           class="hamburger-trigger"
           [hlmDropdownMenuTrigger]="navigationMenu"
           side="bottom"
-          aria-label="Otvori navigaciju"
+          [attr.aria-label]="'Open navigation' | t"
           aria-haspopup="menu"
         >
           <span aria-hidden="true">☰</span>
@@ -27,7 +27,7 @@
                 routerLinkActive="current"
                 [routerLinkActiveOptions]="{ exact: true }"
               >
-                Admin console
+                {{ 'Admin console' | t }}
               </a>
             } @else {
               @if (canOpenStoreDashboard()) {
@@ -37,7 +37,7 @@
                   routerLinkActive="current"
                   [routerLinkActiveOptions]="{ exact: true }"
                 >
-                  Store workspace
+                  {{ 'Store workspace' | t }}
                 </a>
               }
               @if (canViewShiftSummary()) {
@@ -47,7 +47,7 @@
                   routerLinkActive="current"
                   [routerLinkActiveOptions]="{ exact: true }"
                 >
-                  Shift summary
+                  {{ 'Shift summary' | t }}
                 </a>
               }
               @if (canViewBranchOrders()) {
@@ -58,7 +58,7 @@
                     routerLinkActive="current"
                     [routerLinkActiveOptions]="{ exact: true }"
                   >
-                    Create order
+                    {{ 'Create order' | t }}
                   </a>
                 }
                 <a
@@ -67,32 +67,70 @@
                   routerLinkActive="current"
                   [routerLinkActiveOptions]="{ exact: true }"
                 >
-                  Order history
+                  {{ 'Order history' | t }}
                 </a>
                 @if (canRefund()) {
                   <a hlmDropdownMenuItem routerLink="/refund" routerLinkActive="current">
-                    Refund
+                    {{ 'Refund' | t }}
                   </a>
                 }
               }
               @if (canAccessCustomers()) {
                 <a hlmDropdownMenuItem routerLink="/customers" routerLinkActive="current">
-                  Customers
+                  {{ 'Customers' | t }}
                 </a>
               }
             }
             <div hlmDropdownMenuSeparator></div>
-            <button hlmDropdownMenuItem (click)="auth.logout()">Sign out</button>
+            <button hlmDropdownMenuItem (click)="auth.logout()">
+              {{ 'Sign out' | t }}
+            </button>
           </div>
         </ng-template>
         <a [routerLink]="auth.homeRoute()" class="brand">POS System</a>
       </div>
       <div class="right">
+        <div class="language-switch" role="group" [attr.aria-label]="'Language' | t">
+          <button
+            type="button"
+            [class.active]="language.language() === 'en'"
+            [attr.aria-pressed]="language.language() === 'en'"
+            (click)="setLanguage('en')"
+          >
+            English
+          </button>
+          <button
+            type="button"
+            [class.active]="language.language() === 'bs'"
+            [attr.aria-pressed]="language.language() === 'bs'"
+            (click)="setLanguage('bs')"
+          >
+            Bosanski
+          </button>
+        </div>
         <span class="muted">{{ auth.user()?.fullName }}</span>
       </div>
     </header>
     <main class="container"><router-outlet /></main>
   </div>
 } @else {
+  <div class="public-language-switch language-switch" role="group" [attr.aria-label]="'Language' | t">
+    <button
+      type="button"
+      [class.active]="language.language() === 'en'"
+      [attr.aria-pressed]="language.language() === 'en'"
+      (click)="setLanguage('en')"
+    >
+      English
+    </button>
+    <button
+      type="button"
+      [class.active]="language.language() === 'bs'"
+      [attr.aria-pressed]="language.language() === 'bs'"
+      (click)="setLanguage('bs')"
+    >
+      Bosanski
+    </button>
+  </div>
   <router-outlet />
 }

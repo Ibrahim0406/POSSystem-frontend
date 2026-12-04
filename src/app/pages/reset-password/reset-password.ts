@@ -9,6 +9,7 @@ import { AuthService } from '../../core/auth.service';
 import { authApiMessage, authResponseMessage } from '../../core/auth-error-message';
 import { apiFieldError, applyApiValidationErrors } from '../../core/api-validation';
 import { apiErrorMessage } from '../../core/api-error-message';
+import { TranslatePipe } from '../../core/translate.pipe';
 
 @Component({
   selector: 'app-reset-password',
@@ -19,24 +20,25 @@ import { apiErrorMessage } from '../../core/api-error-message';
     HlmCardImports,
     HlmInputImports,
     HlmLabelImports,
+    TranslatePipe,
   ],
   template: `
     <main class="auth-page">
       <hlm-card class="auth-card" aria-labelledby="reset-title">
         <hlm-card-header>
-          <h1 hlmCardTitle id="reset-title">Set a new password</h1>
-          <p hlmCardDescription>Choose a password with at least 8 characters.</p>
+          <h1 hlmCardTitle id="reset-title">{{ 'Set a new password' | t }}</h1>
+          <p hlmCardDescription>{{ 'Choose a password with at least 8 characters.' | t }}</p>
         </hlm-card-header>
         <div hlmCardContent>
           @if (success()) {
-            <p role="status">{{ message() }}</p>
-            <a hlmBtn routerLink="/login">Go to sign in</a>
+            <p role="status">{{ message() | t }}</p>
+            <a hlmBtn routerLink="/login">{{ 'Go to sign in' | t }}</a>
           } @else if (!hasToken) {
-            <p class="form-error" role="alert">{{ message() }}</p>
+            <p class="form-error" role="alert">{{ message() | t }}</p>
           } @else {
             <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
               <div class="field">
-                <label hlmLabel for="new-password">New password</label>
+                <label hlmLabel for="new-password">{{ 'New password' | t }}</label>
                 <input
                   id="new-password"
                   type="password"
@@ -54,7 +56,7 @@ import { apiErrorMessage } from '../../core/api-error-message';
                 }
               </div>
               <div class="field">
-                <label hlmLabel for="confirm-password">Confirm password</label>
+                <label hlmLabel for="confirm-password">{{ 'Confirm password' | t }}</label>
                 <input
                   id="confirm-password"
                   type="password"
@@ -77,15 +79,15 @@ import { apiErrorMessage } from '../../core/api-error-message';
                 ) {
                   <span id="confirm-password-error" class="form-error">{{
                     fieldError('confirmPassword') ||
-                      (form.hasError('passwordMismatch') ? 'Passwords do not match.' : '')
+                      (form.hasError('passwordMismatch') ? ('Passwords do not match.' | t) : '')
                   }}</span>
                 }
               </div>
               <button hlmBtn type="submit" [disabled]="loading()">
-                {{ loading() ? 'Saving…' : 'Reset password' }}
+                {{ (loading() ? 'Saving…' : 'Reset password') | t }}
               </button>
               @if (error()) {
-                <p class="form-error" role="alert">{{ error() }}</p>
+                <p class="form-error" role="alert">{{ error() | t }}</p>
               }
             </form>
           }

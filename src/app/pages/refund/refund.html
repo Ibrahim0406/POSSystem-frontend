@@ -1,19 +1,19 @@
 <section class="page">
   @if (selectedOrder(); as order) {
     <button hlmBtn variant="outline" type="button" class="back-button" (click)="backToSearch()">
-      <span aria-hidden="true">←</span> Back to order search
+      <span aria-hidden="true">←</span> {{ 'Back to order search' | t }}
     </button>
 
     <header class="page-heading">
       <div>
-        <p class="eyebrow">RETURNS</p>
+        <p class="eyebrow">{{ 'RETURNS' | t }}</p>
         <h1>
-          {{ selectedRefund() ? 'Refund details for order #' : 'Return order #' }}{{ order.id }}
+          {{ (selectedRefund() ? 'Refund details for order #' : 'Return order #') | t }}{{ order.id }}
         </h1>
       </div>
     </header>
     @if (error()) {
-      <div class="error-message" role="alert">{{ error() }}</div>
+      <div class="error-message" role="alert">{{ error() | t }}</div>
     }
 
     <div class="return-layout">
@@ -21,44 +21,44 @@
         <section class="card order-summary">
           <div class="card-heading">
             <div>
-              <p class="eyebrow">ORDER #{{ order.id }}</p>
-              <h2>Order details</h2>
+              <p class="eyebrow">{{ 'ORDER #' | t }}{{ order.id }}</p>
+              <h2>{{ 'Order details' | t }}</h2>
             </div>
             <span class="payment-tag">{{ paymentLabel(order.paymentType) }}</span>
           </div>
           <dl class="summary-list">
             <div>
-              <dt>Date &amp; time</dt>
+              <dt>{{ 'Date and time' | t }}</dt>
               <dd>{{ date(order.createdAt) | date: 'dd MMM yyyy, HH:mm' }}</dd>
             </div>
             <div>
-              <dt>Customer</dt>
+              <dt>{{ 'Customer' | t }}</dt>
               <dd>{{ customerName(order) }}</dd>
             </div>
             <div>
-              <dt>Phone</dt>
+              <dt>{{ 'Phone' | t }}</dt>
               <dd>{{ order.customer?.phone || '—' }}</dd>
             </div>
             <div>
-              <dt>Email</dt>
+              <dt>{{ 'Email' | t }}</dt>
               <dd>{{ order.customer?.email || '—' }}</dd>
             </div>
             <div class="summary-total">
-              <dt>Order total</dt>
+              <dt>{{ 'Order total' | t }}</dt>
               <dd>{{ order.totalAmount | currency: 'EUR' }}</dd>
             </div>
             <div class="summary-total">
-              <dt>Refund status</dt>
-              <dd>{{ selectedRefund() ? 'Refunded' : 'Not refunded' }}</dd>
+              <dt>{{ 'Refund status' | t }}</dt>
+              <dd>{{ (selectedRefund() ? 'Refunded' : 'Not refunded') | t }}</dd>
             </div>
             @if (selectedRefund(); as refund) {
               <div>
-                <dt>Refund amount</dt>
+                <dt>{{ 'Refund amount' | t }}</dt>
                 <dd>{{ refund.amount | currency: 'EUR' }}</dd>
               </div>
               @if (refund.reason) {
                 <div>
-                  <dt>Reason</dt>
+                  <dt>{{ 'Reason' | t }}</dt>
                   <dd>{{ refund.reason }}</dd>
                 </div>
               }
@@ -69,31 +69,31 @@
         <section class="card order-items">
           <div class="section-heading">
             <div>
-              <p class="eyebrow">PURCHASE</p>
-              <h2>Order items</h2>
+              <p class="eyebrow">{{ 'PURCHASE' | t }}</p>
+              <h2>{{ 'Order items' | t }}</h2>
             </div>
           </div>
           <div class="table-wrap">
             <table>
               <thead>
                 <tr>
-                  <th>Item</th>
-                  <th>Qty</th>
-                  <th>Price</th>
-                  <th class="amount-cell">Total</th>
+                  <th>{{ 'Item' | t }}</th>
+                  <th>{{ 'Qty' | t }}</th>
+                  <th>{{ 'Price' | t }}</th>
+                  <th class="amount-cell">{{ 'Total' | t }}</th>
                 </tr>
               </thead>
               <tbody>
                 @for (item of order.items; track item.id) {
                   <tr>
-                    <td>{{ item.product?.name || 'Product #' + item.productId }}</td>
+                    <td>{{ item.product?.name || (('Product #' | t) + item.productId) }}</td>
                     <td>{{ item.quantity }}</td>
                     <td>{{ unitPrice(item) | currency: 'EUR' }}</td>
                     <td class="amount-cell">{{ item.price | currency: 'EUR' }}</td>
                   </tr>
                 } @empty {
                   <tr>
-                    <td colspan="4" class="empty-row">No items in this order.</td>
+                    <td colspan="4" class="empty-row">{{ 'No items in this order.' | t }}</td>
                   </tr>
                 }
               </tbody>
@@ -105,42 +105,44 @@
       <div class="right-column">
         @if (selectedRefund(); as refund) {
           <section class="card recorded-refund">
-            <p class="eyebrow">REFUND RECORDED</p>
-            <h2>This order has a refund</h2>
+            <p class="eyebrow">{{ 'REFUND RECORDED' | t }}</p>
+            <h2>{{ 'This order has a refund' | t }}</h2>
             <p>
-              Refund amount: <strong>{{ refund.amount | currency: 'EUR' }}</strong>
+              {{ 'Refund amount:' | t }} <strong>{{ refund.amount | currency: 'EUR' }}</strong>
             </p>
             @if (refund.reason) {
-              <p>Reason: {{ refund.reason }}</p>
+              <p>{{ 'Reason:' | t }} {{ refund.reason }}</p>
             }
             <p class="refund-limitation">
-              The backend records refunds per order, not per item. The exact returned products and
-              quantities are unavailable.
+              {{
+                'The backend records refunds per order, not per item. The exact returned products and quantities are unavailable.'
+                  | t
+              }}
             </p>
           </section>
         } @else {
           <section class="card refund-options">
-            <p class="eyebrow">ONE REFUND PER ORDER</p>
-            <h2>Refund the order</h2>
+            <p class="eyebrow">{{ 'ONE REFUND PER ORDER' | t }}</p>
+            <h2>{{ 'Refund the order' | t }}</h2>
             <p class="order-total-note">
-              Order total: <strong>{{ order.totalAmount | currency: 'EUR' }}</strong>
+              {{ 'Order total:' | t }} <strong>{{ order.totalAmount | currency: 'EUR' }}</strong>
             </p>
             @if (requiresActiveShift()) {
               <p class="shift-status" role="status">
                 @if (shiftLoading()) {
-                  Checking shift status…
+                  {{ 'Checking shift status…' | t }}
                 } @else if (shiftActive()) {
-                  Shift active
+                  {{ 'Shift active' | t }}
                 } @else {
-                  No active shift. Start a shift from the cashier page before processing a refund.
+                  {{ 'No active shift. Start a shift from the cashier page before processing a refund.' | t }}
                 }
               </p>
               @if (shiftError()) {
-                <p class="customer-error" role="alert">{{ shiftError() }}</p>
+                <p class="customer-error" role="alert">{{ shiftError() | t }}</p>
               }
             }
             <label class="form-field">
-              <span>Refund amount</span>
+              <span>{{ 'Refund amount' | t }}</span>
               <input
                 class="amount-input"
                 type="number"
@@ -174,7 +176,7 @@
               <span>Refund reason</span>
               <textarea
                 rows="3"
-                placeholder="Enter the reason for this refund"
+                [placeholder]="'Enter the reason for this refund' | t"
                 [value]="returnReason()"
                 [attr.aria-invalid]="!!fieldErrors().reason"
                 [attr.aria-describedby]="fieldErrors().reason ? 'refund-reason-error' : null"
@@ -195,7 +197,7 @@
               "
               (click)="showConfirmation()"
             >
-              {{ saving() ? 'Recording refund…' : 'Process refund' }}
+              {{ (saving() ? 'Recording refund…' : 'Process refund') | t }}
             </button>
           </section>
         }
@@ -204,21 +206,21 @@
   } @else {
     <header class="page-heading">
       <div>
-        <p class="eyebrow">TRANSACTIONS</p>
-        <h1>Refunds</h1>
-        <p class="subtitle">Find an order to start a return.</p>
+        <p class="eyebrow">{{ 'TRANSACTIONS' | t }}</p>
+        <h1>{{ 'Refunds' | t }}</h1>
+        <p class="subtitle">{{ 'Find an order to start a return.' | t }}</p>
       </div>
-      <span class="payment-tag">{{ filteredOrders().length }} orders</span>
+      <span class="payment-tag">{{ filteredOrders().length }} {{ 'orders' | t }}</span>
     </header>
 
     @if (requiresActiveShift()) {
       <p class="shift-status" role="status">
         @if (shiftLoading()) {
-          Checking shift status…
+          {{ 'Checking shift status…' | t }}
         } @else if (shiftActive()) {
-          Shift active
+          {{ 'Shift active' | t }}
         } @else {
-          No active shift. Refunds are unavailable until a shift is started.
+          {{ 'No active shift. Refunds are unavailable until a shift is started.' | t }}
         }
       </p>
       @if (shiftError()) {
@@ -229,19 +231,19 @@
     @if (successMessage()) {
       <div class="success-message" role="status">
         <span>{{ successMessage() }}</span>
-        <button type="button" aria-label="Dismiss message" (click)="successMessage.set('')">
+        <button type="button" [attr.aria-label]="'Dismiss message' | t" (click)="successMessage.set('')">
           &times;
         </button>
       </div>
     }
 
-    <section class="card order-search" aria-label="Order search">
+    <section class="card order-search" [attr.aria-label]="'Order search' | t">
       <label class="search-field">
-        <span class="visually-hidden">Search by order ID or customer</span>
+        <span class="visually-hidden">{{ 'Search by order ID or customer' | t }}</span>
         <span class="search-icon" aria-hidden="true">⌕</span>
         <input
           type="search"
-          placeholder="Search by order ID or customer…"
+          [placeholder]="'Search by order ID or customer…' | t"
           [value]="query()"
           (input)="query.set($any($event.target).value)"
         />
@@ -249,19 +251,20 @@
 
       @if (error()) {
         <div class="error-message" role="alert">
-          <span>{{ error() }}</span>
-          <button hlmBtn variant="outline" type="button" (click)="load()">Try again</button>
+          <span>{{ error() | t }}</span>
+          <button hlmBtn variant="outline" type="button" (click)="load()">{{ 'Try again' | t }}</button>
         </div>
       } @else if (loading()) {
-        <p class="empty-state" aria-live="polite">Loading orders…</p>
+        <p class="empty-state" aria-live="polite">{{ 'Loading orders…' | t }}</p>
       } @else if (!filteredOrders().length) {
         <div class="empty-state">
-          <strong>No orders found</strong>
+          <strong>{{ 'No orders found' | t }}</strong>
           <span>
             {{
               query()
                 ? 'Try another order ID or customer name.'
                 : 'There are no orders available for return.'
+              | t
             }}
           </span>
         </div>
@@ -270,13 +273,13 @@
           <table>
             <thead>
               <tr>
-                <th>Order ID</th>
-                <th>Date &amp; time</th>
-                <th>Customer</th>
-                <th class="amount-cell">Amount</th>
-                <th>Payment type</th>
-                <th>Refund status</th>
-                <th><span class="visually-hidden">Actions</span></th>
+                <th>{{ 'Order ID' | t }}</th>
+                <th>{{ 'Date and time' | t }}</th>
+                <th>{{ 'Customer' | t }}</th>
+                <th class="amount-cell">{{ 'Amount' | t }}</th>
+                <th>{{ 'Payment type' | t }}</th>
+                <th>{{ 'Refund status' | t }}</th>
+                <th><span class="visually-hidden">{{ 'Actions' | t }}</span></th>
               </tr>
             </thead>
             <tbody>
@@ -291,7 +294,7 @@
                   </td>
                   <td>
                     <span class="refund-status" [class.refunded]="refundedOrderIds().has(order.id)">
-                      {{ refundedOrderIds().has(order.id) ? 'Refunded' : 'Not refunded' }}
+                      {{ (refundedOrderIds().has(order.id) ? 'Refunded' : 'Not refunded') | t }}
                     </span>
                   </td>
                   <td class="action-cell">
@@ -302,7 +305,7 @@
                       [disabled]="!refundedOrderIds().has(order.id) && !canProcessRefund()"
                       (click)="openOrder(order)"
                     >
-                      {{ refundedOrderIds().has(order.id) ? 'View refund' : 'Select for Return' }}
+                      {{ (refundedOrderIds().has(order.id) ? 'View refund' : 'Select for Return') | t }}
                     </button>
                   </td>
                 </tr>
@@ -324,40 +327,40 @@
         aria-modal="true"
         aria-labelledby="confirm-title"
       >
-        <p class="eyebrow">PLEASE REVIEW</p>
-        <h2 id="confirm-title">Confirm refund</h2>
-        <p class="confirmation-intro">Review the refund amount and details before confirming.</p>
+        <p class="eyebrow">{{ 'PLEASE REVIEW' | t }}</p>
+        <h2 id="confirm-title">{{ 'Confirm refund' | t }}</h2>
+        <p class="confirmation-intro">{{ 'Review the refund amount and details before confirming.' | t }}</p>
 
         <div class="confirmation-amount">
-          <span>Refund amount</span>
+          <span>{{ 'Refund amount' | t }}</span>
           <strong>{{ refundAmount() | currency: 'EUR' }}</strong>
         </div>
 
         <dl class="confirmation-details">
           <div>
-            <dt>Order</dt>
+            <dt>{{ 'Order' | t }}</dt>
             <dd>#{{ order.id }}</dd>
           </div>
           <div>
-            <dt>Customer</dt>
+            <dt>{{ 'Customer' | t }}</dt>
             <dd>{{ customerName(order) }}</dd>
           </div>
           <div>
-            <dt>Order total</dt>
+            <dt>{{ 'Order total' | t }}</dt>
             <dd>{{ order.totalAmount | currency: 'EUR' }}</dd>
           </div>
           <div>
-            <dt>Refund amount</dt>
+            <dt>{{ 'Refund amount' | t }}</dt>
             <dd>{{ refundAmount() | currency: 'EUR' }}</dd>
           </div>
           <div>
-            <dt>Return reason</dt>
+            <dt>{{ 'Return reason' | t }}</dt>
             <dd>{{ returnReason() }}</dd>
           </div>
         </dl>
         <div class="confirmation-actions">
           <button hlmBtn variant="outline" type="button" (click)="cancelConfirmation()">
-            Cancel
+            {{ 'Cancel' | t }}
           </button>
           <button
             hlmBtn
@@ -366,7 +369,7 @@
             [disabled]="saving()"
             (click)="confirmRefund()"
           >
-            {{ saving() ? 'Recording…' : 'Confirm refund' }}
+            {{ (saving() ? 'Recording…' : 'Confirm refund') | t }}
           </button>
         </div>
       </section>

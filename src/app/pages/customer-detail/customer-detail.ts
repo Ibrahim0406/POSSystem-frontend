@@ -7,13 +7,14 @@ import { CustomerService } from '../../core/customer.service';
 import { Customer, Order } from '../../core/models';
 import { SPEND_PER_POINT, calcLoyaltyPoints, toDate } from '../../core/loyalty';
 import { CustomerForm } from '../../shared/customer-form';
+import { TranslatePipe } from '../../core/translate.pipe';
 import { HlmButton } from '@spartan-ng/helm/button/src';
 import { AuthService } from '../../core/auth.service';
 import { apiErrorMessage } from '../../core/api-error-message';
 
 @Component({
   selector: 'app-customer-detail',
-  imports: [CurrencyPipe, DatePipe, RouterLink, CustomerForm, HlmButton],
+  imports: [CurrencyPipe, DatePipe, RouterLink, CustomerForm, HlmButton, TranslatePipe],
   templateUrl: './customer-detail.html',
   styleUrl: './customer-detail.css',
 })

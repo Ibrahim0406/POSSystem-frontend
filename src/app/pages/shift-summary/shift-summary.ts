@@ -14,6 +14,7 @@ import {
   throwError,
 } from 'rxjs';
 import { HlmButton } from '@spartan-ng/helm/button';
+import { TranslatePipe } from '../../core/translate.pipe';
 import { AuthService } from '../../core/auth.service';
 import { PaymentType, ShiftRefund, ShiftReport } from '../../core/models';
 import { ShiftReportService } from '../../core/shift-report.service';
@@ -22,7 +23,7 @@ import { apiErrorMessage } from '../../core/api-error-message';
 
 @Component({
   selector: 'app-shift-summary',
-  imports: [CurrencyPipe, DatePipe, HlmButton],
+  imports: [CurrencyPipe, DatePipe, HlmButton, TranslatePipe],
   templateUrl: './shift-summary.html',
   styleUrl: './shift-summary.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

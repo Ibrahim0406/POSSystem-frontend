@@ -15,6 +15,7 @@ import { apiErrorMessage } from '../../core/api-error-message';
 import { apiValidationErrors } from '../../core/api-validation';
 import { toDate } from '../../core/loyalty';
 import { CustomerForm } from '../../shared/customer-form';
+import { TranslatePipe } from '../../core/translate.pipe';
 
 interface CashierProduct extends Product {
   availableQuantity: number;
@@ -27,7 +28,7 @@ interface CartItem {
 
 @Component({
   selector: 'app-cashier-dashboard',
-  imports: [CurrencyPipe, CustomerForm],
+  imports: [CurrencyPipe, CustomerForm, TranslatePipe],
   templateUrl: './cashier-dashboard.html',
   styleUrl: './cashier-dashboard.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

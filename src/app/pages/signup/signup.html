@@ -1,28 +1,33 @@
 <main class="signup-page">
   <header class="page-header">
-    <a class="brand" routerLink="/" aria-label="POS System home">
+    <a class="brand" routerLink="/" [attr.aria-label]="'POS System home' | t">
       <span class="brand-mark" aria-hidden="true">P</span>
       <span>POS System</span>
     </a>
     <p>
-      Already have an account?
-      <a routerLink="/login">Sign in</a>
+      {{ 'Already have an account?' | t }}
+      <a routerLink="/login">{{ 'Sign in' | t }}</a>
     </p>
   </header>
 
   <hlm-card class="signup-card" aria-labelledby="signup-title">
     <hlm-card-header class="intro" [hidden]="submitted()">
-      <span class="eyebrow">STORE REGISTRATION</span>
-      <h1 hlmCardTitle id="signup-title">Get started with POS System</h1>
+      <span class="eyebrow">{{ 'STORE REGISTRATION' | t }}</span>
+      <h1 hlmCardTitle id="signup-title">{{ 'Get started with POS System' | t }}</h1>
       <p hlmCardDescription>
-        Enter the owner and store details. Your store will remain pending until it is reviewed.
+        {{
+          'Enter the owner and store details. Your store will remain pending until it is reviewed.'
+            | t
+        }}
       </p>
     </hlm-card-header>
     <hlm-card-header class="intro" [hidden]="!submitted()">
-      <h1 hlmCardTitle id="signup-success-title">Registration received</h1>
+      <h1 hlmCardTitle id="signup-success-title">{{ 'Registration received' | t }}</h1>
       <p hlmCardDescription>
-        Your registration has been received. Confirm your email using the link we sent before
-        signing in. Your store will remain pending until it is reviewed.
+        {{
+          'Your registration has been received. Confirm your email using the link we sent before signing in. Your store will remain pending until it is reviewed.'
+            | t
+        }}
       </p>
     </hlm-card-header>
 
@@ -38,81 +43,81 @@
           <div class="section-heading">
             <span class="step-number" aria-hidden="true">1</span>
             <div>
-              <h2 hlmCardTitle id="owner-heading">Owner information</h2>
-              <p hlmCardDescription>The person who will manage the store account.</p>
+              <h2 hlmCardTitle id="owner-heading">{{ 'Owner information' | t }}</h2>
+              <p hlmCardDescription>{{ 'The person who will manage the store account.' | t }}</p>
             </div>
           </div>
 
           <div class="fields-grid">
             <div class="field">
-              <label hlmLabel for="owner-full-name">Full name</label>
+              <label hlmLabel for="owner-full-name">{{ 'Full name' | t }}</label>
               <input
                 id="owner-full-name"
                 type="text"
                 hlmInput
                 formControlName="ownerFullName"
                 autocomplete="name"
-                placeholder="e.g. Alex Morgan"
+                [placeholder]="'e.g. Alex Morgan' | t"
                 required
                 [attr.aria-invalid]="hasError('ownerFullName')"
                 [attr.aria-describedby]="hasError('ownerFullName') ? 'owner-full-name-error' : null"
               />
               @if (hasError('ownerFullName')) {
                 <span id="owner-full-name-error" class="field-error">{{
-                  fieldError('ownerFullName')
+                  fieldError('ownerFullName') | t
                 }}</span>
               }
             </div>
 
             <div class="field">
-              <label hlmLabel for="owner-phone">Owner phone</label>
+              <label hlmLabel for="owner-phone">{{ 'Owner phone' | t }}</label>
               <input
                 id="owner-phone"
                 type="tel"
                 hlmInput
                 formControlName="ownerPhone"
                 autocomplete="tel"
-                placeholder="+1 555 123 4567"
+                [placeholder]="'+1 555 123 4567' | t"
                 required
                 [attr.aria-invalid]="hasError('ownerPhone')"
                 [attr.aria-describedby]="hasError('ownerPhone') ? 'owner-phone-error' : null"
               />
               @if (hasError('ownerPhone')) {
                 <span id="owner-phone-error" class="field-error">{{
-                  fieldError('ownerPhone')
+                  fieldError('ownerPhone') | t
                 }}</span>
               }
             </div>
 
             <div class="field">
-              <label hlmLabel for="owner-email">Owner email</label>
+              <label hlmLabel for="owner-email">{{ 'Owner email' | t }}</label>
               <input
                 id="owner-email"
                 type="email"
                 hlmInput
                 formControlName="ownerEmail"
                 autocomplete="email"
-                placeholder="name@example.com"
+                [placeholder]="'name@example.com' | t"
                 required
                 [attr.aria-invalid]="hasError('ownerEmail')"
                 [attr.aria-describedby]="hasError('ownerEmail') ? 'owner-email-error' : null"
               />
               @if (hasError('ownerEmail')) {
                 <span id="owner-email-error" class="field-error">{{
-                  fieldError('ownerEmail')
+                  fieldError('ownerEmail') | t
                 }}</span>
               }
             </div>
 
             <div class="field">
-              <label hlmLabel for="owner-password">Password</label>
+              <label hlmLabel for="owner-password">{{ 'Password' | t }}</label>
               <input
                 id="owner-password"
                 type="password"
                 hlmInput
                 formControlName="ownerPassword"
                 autocomplete="new-password"
-                placeholder="Create a password"
+                [placeholder]="'Create a password' | t"
                 required
                 [attr.aria-invalid]="hasError('ownerPassword')"
                 [attr.aria-describedby]="
@@ -122,11 +127,11 @@
                 "
               />
               <span id="owner-password-hint" class="field-hint">
-                Choose a password you can remember and keep secure.
+                {{ 'Choose a password you can remember and keep secure.' | t }}
               </span>
               @if (hasError('ownerPassword')) {
                 <span id="owner-password-error" class="field-error">{{
-                  fieldError('ownerPassword')
+                  fieldError('ownerPassword') | t
                 }}</span>
               }
             </div>
@@ -137,57 +142,57 @@
           <div class="section-heading">
             <span class="step-number" aria-hidden="true">2</span>
             <div>
-              <h2 hlmCardTitle id="store-heading">Store details</h2>
-              <p hlmCardDescription>Basic information about your business.</p>
+              <h2 hlmCardTitle id="store-heading">{{ 'Store details' | t }}</h2>
+              <p hlmCardDescription>{{ 'Basic information about your business.' | t }}</p>
             </div>
           </div>
 
           <div class="fields-grid">
             <div class="field">
-              <label hlmLabel for="store-brand">Store name</label>
+              <label hlmLabel for="store-brand">{{ 'Store name' | t }}</label>
               <input
                 id="store-brand"
                 type="text"
                 hlmInput
                 formControlName="storeBrand"
                 autocomplete="organization"
-                placeholder="e.g. My Store"
+                [placeholder]="'e.g. My Store' | t"
                 required
                 [attr.aria-invalid]="hasError('storeBrand')"
                 [attr.aria-describedby]="hasError('storeBrand') ? 'store-brand-error' : null"
               />
               @if (hasError('storeBrand')) {
                 <span id="store-brand-error" class="field-error">{{
-                  fieldError('storeBrand')
+                  fieldError('storeBrand') | t
                 }}</span>
               }
             </div>
 
             <div class="field">
-              <label hlmLabel for="store-type">Store type</label>
+              <label hlmLabel for="store-type">{{ 'Store type' | t }}</label>
               <input
                 id="store-type"
                 type="text"
                 hlmInput
                 formControlName="storeType"
-                placeholder="Npr. Retail"
+                [placeholder]="'Npr. Retail' | t"
                 required
                 [attr.aria-invalid]="hasError('storeType')"
                 [attr.aria-describedby]="hasError('storeType') ? 'store-type-error' : null"
               />
               @if (hasError('storeType')) {
-                <span id="store-type-error" class="field-error">{{ fieldError('storeType') }}</span>
+                <span id="store-type-error" class="field-error">{{ fieldError('storeType') | t }}</span>
               }
             </div>
 
             <div class="field field-full">
-              <label hlmLabel for="store-description">Store description</label>
+              <label hlmLabel for="store-description">{{ 'Store description' | t }}</label>
               <textarea
                 id="store-description"
                 hlmInput
                 formControlName="storeDescription"
                 rows="3"
-                placeholder="Briefly describe what your store sells or does"
+                [placeholder]="'Briefly describe what your store sells or does' | t"
                 required
                 [attr.aria-invalid]="hasError('storeDescription')"
                 [attr.aria-describedby]="
@@ -196,7 +201,7 @@
               ></textarea>
               @if (hasError('storeDescription')) {
                 <span id="store-description-error" class="field-error">{{
-                  fieldError('storeDescription')
+                  fieldError('storeDescription') | t
                 }}</span>
               }
             </div>
@@ -207,68 +212,68 @@
           <div class="section-heading">
             <span class="step-number" aria-hidden="true">3</span>
             <div>
-              <h2 hlmCardTitle id="contact-heading">Store contact details</h2>
-              <p hlmCardDescription>Contact information for your store.</p>
+              <h2 hlmCardTitle id="contact-heading">{{ 'Store contact details' | t }}</h2>
+              <p hlmCardDescription>{{ 'Contact information for your store.' | t }}</p>
             </div>
           </div>
 
           <div class="fields-grid">
             <div class="field field-full">
-              <label hlmLabel for="store-address">Address</label>
+              <label hlmLabel for="store-address">{{ 'Address' | t }}</label>
               <input
                 id="store-address"
                 type="text"
                 hlmInput
                 formControlName="address"
                 autocomplete="street-address"
-                placeholder="Street address, city"
+                [placeholder]="'Street address, city' | t"
                 required
                 [attr.aria-invalid]="hasError('contact.address')"
                 [attr.aria-describedby]="hasError('contact.address') ? 'store-address-error' : null"
               />
               @if (hasError('contact.address')) {
                 <span id="store-address-error" class="field-error">{{
-                  fieldError('contact.address')
+                  fieldError('contact.address') | t
                 }}</span>
               }
             </div>
 
             <div class="field">
-              <label hlmLabel for="store-phone">Store phone</label>
+              <label hlmLabel for="store-phone">{{ 'Store phone' | t }}</label>
               <input
                 id="store-phone"
                 type="tel"
                 hlmInput
                 formControlName="phone"
                 autocomplete="tel"
-                placeholder="+1 555 123 4567"
+                [placeholder]="'+1 555 123 4567' | t"
                 required
                 [attr.aria-invalid]="hasError('contact.phone')"
                 [attr.aria-describedby]="hasError('contact.phone') ? 'store-phone-error' : null"
               />
               @if (hasError('contact.phone')) {
                 <span id="store-phone-error" class="field-error">{{
-                  fieldError('contact.phone')
+                  fieldError('contact.phone') | t
                 }}</span>
               }
             </div>
 
             <div class="field">
-              <label hlmLabel for="store-email">Store email</label>
+              <label hlmLabel for="store-email">{{ 'Store email' | t }}</label>
               <input
                 id="store-email"
                 type="email"
                 hlmInput
                 formControlName="email"
                 autocomplete="email"
-                placeholder="store@example.com"
+                [placeholder]="'store@example.com' | t"
                 required
                 [attr.aria-invalid]="hasError('contact.email')"
                 [attr.aria-describedby]="hasError('contact.email') ? 'store-email-error' : null"
               />
               @if (hasError('contact.email')) {
                 <span id="store-email-error" class="field-error">{{
-                  fieldError('contact.email')
+                  fieldError('contact.email') | t
                 }}</span>
               }
             </div>
@@ -276,21 +281,21 @@
         </section>
 
         @if (error()) {
-          <p class="form-error" role="alert">{{ error() }}</p>
+          <p class="form-error" role="alert">{{ error() | t }}</p>
         }
       </form>
     </div>
 
     <hlm-card-footer class="form-actions" [hidden]="submitted()">
       <button hlmBtn type="submit" form="signup-form" [disabled]="loading()">
-        {{ loading() ? 'Creating your account…' : 'Register owner and store' }}
+        {{ (loading() ? 'Creating your account…' : 'Register owner and store') | t }}
       </button>
       <p hlmCardDescription>
-        By submitting, you agree that your store will be reviewed before activation.
+        {{ 'By submitting, you agree that your store will be reviewed before activation.' | t }}
       </p>
     </hlm-card-footer>
     <hlm-card-footer class="form-actions" [hidden]="!submitted()">
-      <a hlmBtn routerLink="/login">Go to sign in</a>
+      <a hlmBtn routerLink="/login">{{ 'Go to sign in' | t }}</a>
     </hlm-card-footer>
   </hlm-card>
 </main>

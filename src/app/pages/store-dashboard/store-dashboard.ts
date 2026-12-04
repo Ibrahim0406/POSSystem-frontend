@@ -13,6 +13,7 @@ import {
   tap,
 } from 'rxjs';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
+import { TranslatePipe } from '../../core/translate.pipe';
 import { HttpErrorResponse } from '@angular/common/http';
 import { AuthService } from '../../core/auth.service';
 import { apiErrorMessage } from '../../core/api-error-message';
@@ -96,7 +97,7 @@ function blankEmployee(role: StoreUserRole): EmployeeDraft {
 
 @Component({
   selector: 'app-store-dashboard',
-  imports: [DatePipe, CurrencyPipe, HlmButtonImports],
+  imports: [DatePipe, CurrencyPipe, HlmButtonImports, TranslatePipe],
   templateUrl: './store-dashboard.html',
   styleUrl: './store-dashboard.css',
 })
@@ -155,6 +156,12 @@ export class StoreDashboard {
   readonly canManageInventory = computed(() => this.canManageCatalog() || this.isBranchManager());
   readonly canManageEmployees = computed(() => this.canManageCatalog() || this.isBranchManager());
   readonly canViewCustomers = computed(() => this.isStoreManager() || this.isStoreAdmin());
+  readonly availableCategories = computed(() =>
+    this.categories().filter(
+      (category): category is StoreCategory & { id: number } =>
+        typeof category.id === 'number' && Number.isInteger(category.id) && category.id > 0,
+    ),
+  );
   readonly activeReports = computed(() => this.reports().filter((report) => !report.shiftEnd));
   readonly filteredOrders = computed(() => {
     const cashierId = Number(this.cashierFilter());
@@ -384,7 +391,8 @@ export class StoreDashboard {
     }
     if (
       this.productEditingId() === null &&
-      (!draft.categoryId || !Number.isInteger(categoryId) || categoryId <= 0)
+      (!draft.categoryId ||
+        !this.availableCategories().some((category) => category.id === categoryId))
     ) {
       invalidFields['categoryId'] = 'Choose a valid category.';
     }

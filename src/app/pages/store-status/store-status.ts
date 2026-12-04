@@ -1,32 +1,40 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { AuthService } from '../../core/auth.service';
+import { TranslatePipe } from '../../core/translate.pipe';
 
 @Component({
   selector: 'app-store-status',
+  imports: [TranslatePipe],
   template: `
     <main class="status-page">
       @if (auth.storeStatus() === 'PENDING') {
-        <h1>Prodavnica čeka odobrenje</h1>
+        <h1>{{ 'Prodavnica čeka odobrenje' | t }}</h1>
         <p>
-          Vaša prodavnica je zaprimljena i čeka odobrenje administratora platforme. POS funkcije će
-          biti dostupne nakon odobrenja.
+          {{
+            'Vaša prodavnica je zaprimljena i čeka odobrenje administratora platforme. POS funkcije će biti dostupne nakon odobrenja.'
+              | t
+          }}
         </p>
       } @else {
         @if (auth.storeStatus() === 'SUSPENDED') {
-          <h1>Prodavnica je suspendovana</h1>
+          <h1>{{ 'Prodavnica je suspendovana' | t }}</h1>
           <p>
-            POS funkcije trenutno nisu dostupne za ovu prodavnicu. Obratite se administratoru
-            platforme za dodatne informacije.
+            {{
+              'POS funkcije trenutno nisu dostupne za ovu prodavnicu. Obratite se administratoru platforme za dodatne informacije.'
+                | t
+            }}
           </p>
         } @else {
-          <h1>Prodavnica je blokirana</h1>
+          <h1>{{ 'Prodavnica je blokirana' | t }}</h1>
           <p>
-            Pristup POS funkcijama za ovu prodavnicu je blokiran. Obratite se administratoru
-            platforme za dodatne informacije.
+            {{
+              'Pristup POS funkcijama za ovu prodavnicu je blokiran. Obratite se administratoru platforme za dodatne informacije.'
+                | t
+            }}
           </p>
         }
       }
-      <button type="button" (click)="auth.logout()">Odjavi se</button>
+      <button type="button" (click)="auth.logout()">{{ 'Odjavi se' | t }}</button>
     </main>
   `,
   styles: `
