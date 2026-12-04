@@ -7,14 +7,13 @@ import { Customer, Order } from './models';
 export class CustomerService {
   private http = inject(HttpClient);
 
-  /** Poveca se nakon create/update/delete, lista kupaca se tada ponovo ucita. */
   readonly changed = signal(0);
   private bump = () => this.changed.update((n) => n + 1);
 
   getAll() {
     return this.http.get<Customer[]>('/api/customers');
   }
-  /** Backend trazi po fullName ILI email. */
+
   search(keyword: string) {
     return this.http.get<Customer[]>('/api/customers/search', {
       params: new HttpParams().set('keyword', keyword),

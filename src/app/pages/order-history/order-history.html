@@ -1,60 +1,60 @@
 <section class="page">
   <header class="page-heading">
     <div>
-      <p class="eyebrow">TRANSACTIONS</p>
-      <h1>Order history</h1>
-      <p class="subtitle">Review and find orders placed at your store.</p>
+      <p class="eyebrow">{{ 'TRANSACTIONS' | t }}</p>
+      <h1>{{ 'Order history' | t }}</h1>
+      <p class="subtitle">{{ 'Review and find orders placed at your store.' | t }}</p>
     </div>
-    <span class="order-count payment-tag">{{ filteredOrders().length }} orders</span>
+    <span class="order-count payment-tag">{{ filteredOrders().length }} {{ 'orders' | t }}</span>
   </header>
 
   @if (requiresActiveShift()) {
     <div class="subtitle" role="status">
       <span>
         @if (loadingShift()) {
-          Checking shift status…
+          {{ 'Checking shift status…' | t }}
         } @else if (shiftActive()) {
-          Shift active
+          {{ 'Shift active' | t }}
         } @else {
-          No active shift. Start a shift before initiating a return.
+          {{ 'No active shift. Start a shift before initiating a return.' | t }}
         }
         @if (shiftError()) {
-          <span role="alert">{{ shiftError() }}</span>
+          <span role="alert">{{ shiftError() | t }}</span>
         }
       </span>
       @if (shiftError()) {
         <button type="button" class="details-button" (click)="refreshShiftStatus()">
-          Refresh shift
+          {{ 'Refresh shift' | t }}
         </button>
       }
     </div>
   }
 
-  <section class="orders-panel" aria-label="Order history">
+  <section class="orders-panel" [attr.aria-label]="'Order history' | t">
     <div class="toolbar">
       <label class="search-field">
-        <span class="visually-hidden">Search by order ID or customer</span>
+        <span class="visually-hidden">{{ 'Search by order ID or customer' | t }}</span>
         <span class="search-icon" aria-hidden="true">⌕</span>
         <input
           type="search"
-          placeholder="Search by order ID or customer…"
+          [placeholder]="'Search by order ID or customer…' | t"
           [value]="query()"
           (input)="query.set($any($event.target).value)"
         />
       </label>
 
       <div class="date-filter">
-        <label for="date-filter">Date range</label>
+        <label for="date-filter">{{ 'Date range' | t }}</label>
         <select
           id="date-filter"
           [value]="dateFilter()"
           (change)="dateFilter.set($any($event.target).value)"
         >
-          <option value="all">All time</option>
-          <option value="today">Today</option>
-          <option value="week">This week</option>
-          <option value="month">This month</option>
-          <option value="custom">Custom</option>
+          <option value="all">{{ 'All time' | t }}</option>
+          <option value="today">{{ 'Today' | t }}</option>
+          <option value="week">{{ 'This week' | t }}</option>
+          <option value="month">{{ 'This month' | t }}</option>
+          <option value="custom">{{ 'Custom' | t }}</option>
         </select>
       </div>
     </div>
@@ -62,7 +62,7 @@
     @if (dateFilter() === 'custom') {
       <div class="custom-dates">
         <label>
-          From
+          {{ 'From' | t }}
           <input
             type="date"
             [value]="customStart()"
@@ -70,7 +70,7 @@
           />
         </label>
         <label>
-          To
+          {{ 'To' | t }}
           <input
             type="date"
             [value]="customEnd()"
@@ -82,19 +82,20 @@
 
     @if (error()) {
       <div class="error-message" role="alert">
-        <span>{{ error() }}</span>
-        <button hlmBtn type="button" variant="outline" (click)="load()">Try again</button>
+        <span>{{ error() | t }}</span>
+        <button hlmBtn type="button" variant="outline" (click)="load()">{{ 'Try again' | t }}</button>
       </div>
     } @else if (loading()) {
-      <p class="empty-state" aria-live="polite">Loading orders…</p>
+      <p class="empty-state" aria-live="polite">{{ 'Loading orders…' | t }}</p>
     } @else if (!filteredOrders().length) {
       <div class="empty-state">
-        <strong>No orders found</strong>
+        <strong>{{ 'No orders found' | t }}</strong>
         <span>
           {{
             query()
               ? 'Try another order ID or customer name.'
               : 'There are no orders in the selected date range.'
+            | t
           }}
         </span>
       </div>
@@ -103,13 +104,13 @@
         <table>
           <thead>
             <tr>
-              <th>Order</th>
-              <th>Customer</th>
-              <th>Date &amp; time</th>
-              <th>Payment</th>
-              <th class="amount-cell">Total</th>
-              <th>Refund status</th>
-              <th><span class="visually-hidden">Actions</span></th>
+              <th>{{ 'Order' | t }}</th>
+              <th>{{ 'Customer' | t }}</th>
+              <th>{{ 'Date and time' | t }}</th>
+              <th>{{ 'Payment' | t }}</th>
+              <th class="amount-cell">{{ 'Total' | t }}</th>
+              <th>{{ 'Refund status' | t }}</th>
+              <th><span class="visually-hidden">{{ 'Actions' | t }}</span></th>
             </tr>
           </thead>
           <tbody>
@@ -119,7 +120,7 @@
                 <td>
                   {{
                     order.customer?.fullName ||
-                      (order.customerId ? 'Customer #' + order.customerId : 'Walk-in customer')
+                      (order.customerId ? (('Customer #' | t) + order.customerId) : ('Walk-in customer' | t))
                   }}
                 </td>
                 <td>{{ date(order.createdAt) | date: 'dd MMM yyyy, HH:mm' }}</td>
@@ -131,7 +132,7 @@
                 <td class="amount-cell">{{ order.totalAmount | currency: 'EUR' }}</td>
                 <td>
                   <span class="payment-tag" [class.refunded]="isRefunded(order)">
-                    {{ isRefunded(order) ? 'Refunded' : 'Not refunded' }}
+                    {{ (isRefunded(order) ? 'Refunded' : 'Not refunded') | t }}
                   </span>
                 </td>
                 <td class="action-cell">
@@ -140,10 +141,10 @@
                     variant="outline"
                     type="button"
                     class="details-button"
-                    [attr.aria-label]="'View details for order #' + order.id"
+                    [attr.aria-label]="'View details for order #{{id}}' | t: { id: order.id }"
                     (click)="openDetails(order)"
                   >
-                    Details
+                    {{ 'Details' | t }}
                   </button>
                 </td>
               </tr>
@@ -168,14 +169,14 @@
       <header class="modal-header">
         <div>
           <p class="eyebrow">ORDER #{{ order.id }}</p>
-          <h2 id="order-modal-title">Order details</h2>
+          <h2 id="order-modal-title">{{ 'Order details' | t }}</h2>
         </div>
         <button
           hlmBtn
           variant="outline"
           type="button"
           class="close-button"
-          aria-label="Close order details"
+          [attr.aria-label]="'Close order details' | t"
           (click)="closeDetails()"
         >
           &times;
@@ -184,51 +185,51 @@
 
       <div class="details-grid">
         <section class="detail-section">
-          <h3>Order information</h3>
+          <h3>{{ 'Order information' | t }}</h3>
           <dl>
             <div>
-              <dt>Date</dt>
+              <dt>{{ 'Date' | t }}</dt>
               <dd>{{ date(order.createdAt) | date: 'dd MMM yyyy, HH:mm' }}</dd>
             </div>
             <div>
-              <dt>Status</dt>
+              <dt>{{ 'Status' | t }}</dt>
               <dd>{{ order.status || '—' }}</dd>
             </div>
             <div>
-              <dt>Payment method</dt>
+              <dt>{{ 'Payment method' | t }}</dt>
               <dd>{{ paymentLabel(order.paymentType) }}</dd>
             </div>
             <div>
-              <dt>Total amount</dt>
+              <dt>{{ 'Total amount' | t }}</dt>
               <dd>
                 <strong>{{ order.totalAmount | currency: 'EUR' }}</strong>
               </dd>
             </div>
             <div>
-              <dt>Refund status</dt>
-              <dd>{{ isRefunded(order) ? 'Refunded' : 'Not refunded' }}</dd>
+              <dt>{{ 'Refund status' | t }}</dt>
+              <dd>{{ (isRefunded(order) ? 'Refunded' : 'Not refunded') | t }}</dd>
             </div>
           </dl>
         </section>
 
         <section class="detail-section">
-          <h3>Customer information</h3>
+          <h3>{{ 'Customer information' | t }}</h3>
           <dl>
             <div>
-              <dt>Name</dt>
+              <dt>{{ 'Name' | t }}</dt>
               <dd>
                 {{
                   order.customer?.fullName ||
-                    (order.customerId ? 'Customer #' + order.customerId : 'Walk-in customer')
+                    (order.customerId ? (('Customer #' | t) + order.customerId) : ('Walk-in customer' | t))
                 }}
               </dd>
             </div>
             <div>
-              <dt>Phone</dt>
+              <dt>{{ 'Phone' | t }}</dt>
               <dd>{{ order.customer?.phone || '—' }}</dd>
             </div>
             <div>
-              <dt>Email</dt>
+              <dt>{{ 'Email' | t }}</dt>
               <dd>{{ order.customer?.email || '—' }}</dd>
             </div>
           </dl>
@@ -236,15 +237,15 @@
       </div>
 
       <section class="detail-section items-section">
-        <h3>Order items</h3>
+        <h3>{{ 'Order items' | t }}</h3>
         <div class="table-wrap">
           <table>
             <thead>
               <tr>
-                <th>Item</th>
-                <th>Quantity</th>
-                <th>Price</th>
-                <th class="amount-cell">Total</th>
+                <th>{{ 'Item' | t }}</th>
+                <th>{{ 'Quantity' | t }}</th>
+                <th>{{ 'Price' | t }}</th>
+                <th class="amount-cell">{{ 'Total' | t }}</th>
               </tr>
             </thead>
             <tbody>
@@ -255,13 +256,13 @@
                       @if (item.product?.imageUrl) {
                         <img
                           [src]="item.product?.imageUrl"
-                          [alt]="item.product?.name || 'Product image'"
+                          [alt]="item.product?.name || ('Product image' | t)"
                         />
                       } @else {
                         <span class="item-placeholder" aria-hidden="true">▧</span>
                       }
                       <span>
-                        <strong>{{ item.product?.name || 'Product #' + item.productId }}</strong>
+                        <strong>{{ item.product?.name || (('Product #' | t) + item.productId) }}</strong>
                         @if (item.product?.sku) {
                           <small>{{ item.product?.sku }}</small>
                         }
@@ -274,7 +275,7 @@
                 </tr>
               } @empty {
                 <tr>
-                  <td colspan="4">No items in this order.</td>
+                  <td colspan="4">{{ 'No items in this order.' | t }}</td>
                 </tr>
               }
             </tbody>
@@ -292,7 +293,7 @@
             [disabled]="!canInitiateReturn() || isRefunded(order)"
             (click)="initiateReturn()"
           >
-            {{ isRefunded(order) ? 'Already refunded' : 'Initiate return' }}
+            {{ (isRefunded(order) ? 'Already refunded' : 'Initiate return') | t }}
           </button>
         }
         <div>
@@ -303,10 +304,10 @@
             class="secondary-button"
             (click)="printInvoice()"
           >
-            Print invoice
+            {{ 'Print invoice' | t }}
           </button>
           <button hlmBtn type="button" class="primary-button" (click)="downloadPdf()">
-            Download PDF
+            {{ 'Download PDF' | t }}
           </button>
         </div>
       </footer>

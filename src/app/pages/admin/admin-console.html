@@ -1,13 +1,13 @@
 <div class="admin-page">
   <header class="admin-heading">
     <div>
-      <p class="eyebrow">SYSTEM ADMINISTRATION</p>
-      <h1>Admin console</h1>
+      <p class="eyebrow">{{ 'SYSTEM ADMINISTRATION' | t }}</p>
+      <h1>{{ 'Admin console' | t }}</h1>
     </div>
     <span class="admin-role">{{ currentRoleLabel() }}</span>
   </header>
 
-  <nav class="section-nav" aria-label="Admin sections">
+  <nav class="section-nav" [attr.aria-label]="'Admin sections' | t">
     @for (item of sections; track item.id) {
       <button
         hlmBtn
@@ -16,7 +16,7 @@
         [class.active]="section() === item.id"
         (click)="selectSection(item.id)"
       >
-        {{ item.label }}
+        {{ item.label | t }}
       </button>
     }
   </nav>
@@ -24,41 +24,41 @@
   <main>
     <div class="section-heading">
       <div>
-        <h2>{{ sectionLabel() }}</h2>
+        <h2>{{ sectionLabel() | t }}</h2>
         @switch (section()) {
           @case ('dashboard') {
-            <p>System-wide overview and operational counts.</p>
+            <p>{{ 'System-wide overview and operational counts.' | t }}</p>
           }
           @case ('stores') {
-            <p>Review stores and manage their approval status.</p>
+            <p>{{ 'Review stores and manage their approval status.' | t }}</p>
           }
           @case ('users') {
-            <p>Create accounts, assign roles, and manage access status.</p>
+            <p>{{ 'Create accounts, assign roles, and manage access status.' | t }}</p>
           }
           @case ('support') {
-            <p>Review and update submitted support reports.</p>
+            <p>{{ 'Review and update submitted support reports.' | t }}</p>
           }
           @case ('audit') {
-            <p>Review recorded administrative changes.</p>
+            <p>{{ 'Review recorded administrative changes.' | t }}</p>
           }
           @case ('settings') {
-            <p>Manage system-wide configuration values.</p>
+            <p>{{ 'Manage system-wide configuration values.' | t }}</p>
           }
         }
       </div>
       @if (loading()) {
-        <span class="loading-label" aria-live="polite">Loading…</span>
+        <span class="loading-label" aria-live="polite">{{ 'Loading…' | t }}</span>
       }
     </div>
 
     @if (error()) {
-      <div class="alert error" role="alert">{{ error() }}</div>
+      <div class="alert error" role="alert">{{ error() | t }}</div>
     }
     @if (actionError()) {
-      <div class="alert error" role="alert">{{ actionError() }}</div>
+      <div class="alert error" role="alert">{{ actionError() | t }}</div>
     }
     @if (notice()) {
-      <div class="alert success" role="status">{{ notice() }}</div>
+      <div class="alert success" role="status">{{ notice() | t }}</div>
     }
 
     @switch (section()) {
@@ -66,40 +66,40 @@
         @if (dashboard(); as data) {
           <div class="metric-grid">
             <article class="metric-card">
-              <span>Total stores</span>
+              <span>{{ 'Total stores' | t }}</span>
               <strong>{{ data.stores }}</strong>
             </article>
             <article class="metric-card">
-              <span>Total users</span>
+              <span>{{ 'Total users' | t }}</span>
               <strong>{{ data.users }}</strong>
             </article>
             <article class="metric-card">
-              <span>Open support reports</span>
+              <span>{{ 'Open support reports' | t }}</span>
               <strong>{{ data.openSupportReports }}</strong>
             </article>
           </div>
 
           <div class="dashboard-grid">
             <section class="panel">
-              <h3>Stores by status</h3>
+              <h3>{{ 'Stores by status' | t }}</h3>
               @for (entry of entries(data.storesByStatus); track entry.label) {
                 <div class="stat-row">
-                  <span>{{ label(entry.label) }}</span>
+                  <span>{{ label(entry.label) | t }}</span>
                   <strong>{{ entry.count }}</strong>
                 </div>
               } @empty {
-                <p class="muted">No store status data available.</p>
+                <p class="muted">{{ 'No store status data available.' | t }}</p>
               }
             </section>
             <section class="panel">
-              <h3>Users by role</h3>
+              <h3>{{ 'Users by role' | t }}</h3>
               @for (entry of entries(data.usersByRole); track entry.label) {
                 <div class="stat-row">
-                  <span>{{ label(entry.label) }}</span>
+                  <span>{{ label(entry.label) | t }}</span>
                   <strong>{{ entry.count }}</strong>
                 </div>
               } @empty {
-                <p class="muted">No user role data available.</p>
+                <p class="muted">{{ 'No user role data available.' | t }}</p>
               }
             </section>
           </div>
@@ -110,45 +110,45 @@
         <section class="panel">
           <div class="panel-heading">
             <div>
-              <h3>Stores and branches</h3>
-              <span>Review store status and view branches.</span>
+              <h3>{{ 'Stores and branches' | t }}</h3>
+              <span>{{ 'Review store status and view branches.' | t }}</span>
             </div>
           </div>
           <div class="filters">
             <label>
-              <span>Search stores</span>
+              <span>{{ 'Search stores' | t }}</span>
               <input
                 type="search"
-                placeholder="Store name…"
+                [placeholder]="'Store name…' | t"
                 [value]="storeQuery()"
                 (input)="storeQuery.set($any($event.target).value)"
                 (keydown.enter)="loadStores()"
               />
             </label>
             <label>
-              <span>Status</span>
+              <span>{{ 'Status' | t }}</span>
               <select [value]="storeStatus()" (change)="setStoreStatus($any($event.target).value)">
-                <option value="">All statuses</option>
+                <option value="">{{ 'All statuses' | t }}</option>
                 @for (status of storeStatuses; track status) {
-                  <option [value]="status">{{ label(status) }}</option>
+                  <option [value]="status">{{ label(status) | t }}</option>
                 }
               </select>
             </label>
-            <button hlmBtn type="button" (click)="loadStores()">Search</button>
+            <button hlmBtn type="button" (click)="loadStores()">{{ 'Search' | t }}</button>
           </div>
 
           @if (!loading() && stores().length === 0) {
-            <p class="empty-state">No stores match these filters.</p>
+            <p class="empty-state">{{ 'No stores match these filters.' | t }}</p>
           } @else {
             <div class="table-wrap">
               <table>
                 <thead>
                   <tr>
-                    <th>Store</th>
-                    <th>Status</th>
-                    <th>Created</th>
-                    <th>Store admin</th>
-                    <th>Actions</th>
+                    <th>{{ 'Store' | t }}</th>
+                    <th>{{ 'Status' | t }}</th>
+                    <th>{{ 'Created' | t }}</th>
+                    <th>{{ 'Store admin' | t }}</th>
+                    <th>{{ 'Actions' | t }}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -159,14 +159,14 @@
                       </td>
                       <td>
                         <span class="status" [class]="statusClass(store.status)">{{
-                          label(store.status)
+                          label(store.status) | t
                         }}</span>
                       </td>
                       <td>{{ store.createdAt | date: 'dd MMM yyyy' }}</td>
                       <td>{{ store.storeAdminEmail || '—' }}</td>
                       <td class="actions-cell">
                         <button hlmBtn variant="outline" type="button" (click)="openStore(store)">
-                          Details
+                          {{ 'Details' | t }}
                         </button>
                         <button
                           hlmBtn
@@ -174,7 +174,7 @@
                           type="button"
                           (click)="viewBranches(store)"
                         >
-                          Branches
+                          {{ 'Branches' | t }}
                         </button>
                         @if (isPlatformAdmin() && store.status === 'PENDING') {
                           <button
@@ -183,7 +183,7 @@
                             [disabled]="actionBusy() === 'store:' + store.id"
                             (click)="updateStoreStatus(store, 'ACTIVE')"
                           >
-                            Approve
+                            {{ 'Approve' | t }}
                           </button>
                           <button
                             hlmBtn
@@ -192,7 +192,7 @@
                             [disabled]="actionBusy() === 'store:' + store.id"
                             (click)="updateStoreStatus(store, 'BLOCKED')"
                           >
-                            Reject
+                            {{ 'Reject' | t }}
                           </button>
                         } @else if (isPlatformAdmin() && store.status === 'ACTIVE') {
                           <button
@@ -202,7 +202,7 @@
                             [disabled]="actionBusy() === 'store:' + store.id"
                             (click)="updateStoreStatus(store, 'BLOCKED')"
                           >
-                            Block
+                            {{ 'Block' | t }}
                           </button>
                         } @else if (isPlatformAdmin()) {
                           <button
@@ -212,7 +212,7 @@
                             [disabled]="actionBusy() === 'store:' + store.id"
                             (click)="updateStoreStatus(store, 'ACTIVE')"
                           >
-                            Activate
+                            {{ 'Activate' | t }}
                           </button>
                         }
                       </td>
@@ -225,13 +225,13 @@
 
           @if (branchStoreId() !== null && branchStores().length > 0) {
             <section class="branch-list">
-              <h3>Branches for {{ branchStoreLabel() }}</h3>
+              <h3>{{ 'Branches for {{store}}' | t: { store: branchStoreLabel() } }}</h3>
               @if (branchesLoading()) {
-                <p class="muted">Loading branches…</p>
+                <p class="muted">{{ 'Loading branches…' | t }}</p>
               } @else if (branchesError()) {
-                <p class="error-text" role="alert">{{ branchesError() }}</p>
+                <p class="error-text" role="alert">{{ branchesError() | t }}</p>
               } @else if (branches().length === 0) {
-                <p class="muted">No branches found for this store.</p>
+                <p class="muted">{{ 'No branches found for this store.' | t }}</p>
               } @else {
                 @for (branch of branches(); track branch.id) {
                   <div class="branch-row">
@@ -251,40 +251,40 @@
             <div class="panel-heading">
               <div>
                 <h3>{{ store.name }}</h3>
-                <span>Store #{{ store.id }}</span>
+                <span>{{ 'Store #' | t }}{{ store.id }}</span>
               </div>
               <span class="status" [class]="statusClass(store.status)">{{
                 label(store.status)
               }}</span>
             </div>
             @if (storeDetailLoading()) {
-              <p class="muted">Loading store details…</p>
+              <p class="muted">{{ 'Loading store details…' | t }}</p>
             } @else if (storeDetailError()) {
-              <p class="error-text" role="alert">{{ storeDetailError() }}</p>
+              <p class="error-text" role="alert">{{ storeDetailError() | t }}</p>
             } @else {
               <dl class="detail-list">
                 <div>
-                  <dt>Address</dt>
+                  <dt>{{ 'Address' | t }}</dt>
                   <dd>{{ store.contact?.address || '—' }}</dd>
                 </div>
                 <div>
-                  <dt>Phone</dt>
+                  <dt>{{ 'Phone' | t }}</dt>
                   <dd>{{ store.contact?.phone || '—' }}</dd>
                 </div>
                 <div>
-                  <dt>Email</dt>
+                  <dt>{{ 'Email' | t }}</dt>
                   <dd>{{ store.contact?.email || '—' }}</dd>
                 </div>
                 <div>
-                  <dt>Store admin</dt>
+                  <dt>{{ 'Store admin' | t }}</dt>
                   <dd>{{ store.storeAdminEmail || '—' }}</dd>
                 </div>
                 <div>
-                  <dt>Created</dt>
+                  <dt>{{ 'Created' | t }}</dt>
                   <dd>{{ store.createdAt | date: 'dd MMM yyyy, HH:mm' }}</dd>
                 </div>
                 <div>
-                  <dt>Updated</dt>
+                  <dt>{{ 'Updated' | t }}</dt>
                   <dd>
                     {{ store.updatedAt ? (store.updatedAt | date: 'dd MMM yyyy, HH:mm') : '—' }}
                   </dd>
@@ -299,24 +299,24 @@
         <section class="panel">
           <div class="panel-heading">
             <div>
-              <h3>Users</h3>
-              <span>Create accounts and assign access to a store or branch.</span>
+              <h3>{{ 'Users' | t }}</h3>
+              <span>{{ 'Create accounts and assign access to a store or branch.' | t }}</span>
             </div>
             <button hlmBtn type="button" variant="outline" (click)="toggleUserForm()">
-              {{ showUserForm() ? 'Cancel' : 'Add user' }}
+              {{ (showUserForm() ? 'Cancel' : 'Add user') | t }}
             </button>
           </div>
 
           @if (showUserForm()) {
             <div class="creation-form">
-              <h3>Add user</h3>
+              <h3>{{ 'Add user' | t }}</h3>
               @if (userStoresError()) {
-                <p class="error-text" role="alert">{{ userStoresError() }}</p>
+                <p class="error-text" role="alert">{{ userStoresError() | t }}</p>
               }
               <form (submit)="createUser($event)">
                 <div class="form-grid">
                   <label>
-                    <span>Full name</span>
+                    <span>{{ 'Full name' | t }}</span>
                     <input
                       type="text"
                       required
@@ -331,12 +331,12 @@
                     />
                     @if (fieldError('fullName')) {
                       <small id="user-full-name-error" class="error-text">{{
-                        fieldError('fullName')
+                        fieldError('fullName') | t
                       }}</small>
                     }
                   </label>
                   <label>
-                    <span>Email</span>
+                    <span>{{ 'Email' | t }}</span>
                     <input
                       type="email"
                       required
@@ -349,12 +349,12 @@
                     />
                     @if (fieldError('email')) {
                       <small id="user-email-error" class="error-text">{{
-                        fieldError('email')
+                        fieldError('email') | t
                       }}</small>
                     }
                   </label>
                   <label>
-                    <span>Initial password</span>
+                    <span>{{ 'Initial password' | t }}</span>
                     <input
                       type="password"
                       required
@@ -369,12 +369,12 @@
                     />
                     @if (fieldError('password')) {
                       <small id="user-password-error" class="error-text">{{
-                        fieldError('password')
+                        fieldError('password') | t
                       }}</small>
                     }
                   </label>
                   <label>
-                    <span>Phone (optional)</span>
+                    <span>{{ 'Phone (optional)' | t }}</span>
                     <input
                       type="tel"
                       maxlength="255"
@@ -386,12 +386,12 @@
                     />
                     @if (fieldError('phone')) {
                       <small id="user-phone-error" class="error-text">{{
-                        fieldError('phone')
+                        fieldError('phone') | t
                       }}</small>
                     }
                   </label>
                   <label>
-                    <span>Role</span>
+                    <span>{{ 'Role' | t }}</span>
                     <select
                       required
                       [value]="userDraft().role"
@@ -399,9 +399,9 @@
                       [attr.aria-invalid]="!!fieldError('role')"
                       [attr.aria-describedby]="fieldError('role') ? 'user-role-error' : null"
                     >
-                      <option value="" disabled>Select a role</option>
+                      <option value="" disabled>{{ 'Select a role' | t }}</option>
                       @for (role of creatableUserRoles; track role) {
-                        <option [value]="role">{{ label(role) }}</option>
+                        <option [value]="role">{{ label(role) | t }}</option>
                       }
                     </select>
                     @if (fieldError('role')) {
@@ -411,7 +411,7 @@
                     }
                   </label>
                   <label>
-                    <span>Store</span>
+                    <span>{{ 'Store' | t }}</span>
                     <select
                       required
                       [disabled]="userStoresLoading()"
@@ -420,7 +420,7 @@
                       [attr.aria-invalid]="!!fieldError('storeId')"
                       [attr.aria-describedby]="fieldError('storeId') ? 'user-store-error' : null"
                     >
-                      <option value="" disabled>Select a store</option>
+                      <option value="" disabled>{{ 'Select a store' | t }}</option>
                       @for (store of creatableStores(); track store.id) {
                         <option [value]="store.id">{{ store.name }}</option>
                       }
@@ -431,14 +431,14 @@
                       }}</small>
                     }
                     @if (userStoresLoading()) {
-                      <small>Loading stores…</small>
+                      <small>{{ 'Loading stores…' | t }}</small>
                     } @else if (creatableStores().length === 0) {
-                      <small>No stores are available.</small>
+                      <small>{{ 'No stores are available.' | t }}</small>
                     }
                   </label>
                   @if (requiresBranch()) {
                     <label>
-                      <span>Branch</span>
+                      <span>{{ 'Branch' | t }}</span>
                       <select
                         required
                         [disabled]="userDraft().storeId == null || userBranchesLoading()"
@@ -449,7 +449,7 @@
                           fieldError('branchId') ? 'user-branch-error' : null
                         "
                       >
-                        <option value="">Select a branch</option>
+                        <option value="">{{ 'Select a branch' | t }}</option>
                         @for (branch of userBranches(); track branch.id) {
                           <option [value]="branch.id">{{ branch.name }}</option>
                         }
@@ -460,11 +460,11 @@
                         }}</small>
                       }
                       @if (userBranchesLoading()) {
-                        <small>Loading branches…</small>
+                        <small>{{ 'Loading branches…' | t }}</small>
                       } @else if (userBranchesError()) {
-                        <small class="error-text">{{ userBranchesError() }}</small>
+                        <small class="error-text">{{ userBranchesError() | t }}</small>
                       } @else if (userDraft().storeId != null && userBranches().length === 0) {
-                        <small>No branches are available for this store.</small>
+                        <small>{{ 'No branches are available for this store.' | t }}</small>
                       }
                     </label>
                   }
@@ -477,10 +477,10 @@
                       actionBusy() === 'create-user' || userStoresLoading() || userBranchesLoading()
                     "
                   >
-                    {{ actionBusy() === 'create-user' ? 'Creating…' : 'Create user' }}
+                    {{ (actionBusy() === 'create-user' ? 'Creating…' : 'Create user') | t }}
                   </button>
                   <button hlmBtn variant="outline" type="button" (click)="toggleUserForm()">
-                    Cancel
+                    {{ 'Cancel' | t }}
                   </button>
                 </div>
               </form>
@@ -489,52 +489,52 @@
 
           <div class="filters">
             <label>
-              <span>Search users</span>
+              <span>{{ 'Search users' | t }}</span>
               <input
                 type="search"
-                placeholder="Name or email…"
+                [placeholder]="'Name or email…' | t"
                 [value]="userQuery()"
                 (input)="userQuery.set($any($event.target).value)"
                 (keydown.enter)="loadUsers()"
               />
             </label>
             <label>
-              <span>Role</span>
+              <span>{{ 'Role' | t }}</span>
               <select [value]="userRole()" (change)="setUserRoleFilter($any($event.target).value)">
-                <option value="">All roles</option>
+                <option value="">{{ 'All roles' | t }}</option>
                 @for (role of userRoles; track role) {
-                  <option [value]="role">{{ label(role) }}</option>
+                  <option [value]="role">{{ label(role) | t }}</option>
                 }
               </select>
             </label>
             <label>
-              <span>Account status</span>
+              <span>{{ 'Account status' | t }}</span>
               <select
                 [value]="userStatus()"
                 (change)="setUserStatusFilter($any($event.target).value)"
               >
-                <option value="">All statuses</option>
+                <option value="">{{ 'All statuses' | t }}</option>
                 @for (status of accountStatuses; track status) {
-                  <option [value]="status">{{ label(status) }}</option>
+                  <option [value]="status">{{ label(status) | t }}</option>
                 }
               </select>
             </label>
-            <button hlmBtn type="button" (click)="loadUsers()">Search</button>
+            <button hlmBtn type="button" (click)="loadUsers()">{{ 'Search' | t }}</button>
           </div>
 
           @if (!loading() && users().length === 0) {
-            <p class="empty-state">No users match these filters.</p>
+            <p class="empty-state">{{ 'No users match these filters.' | t }}</p>
           } @else {
             <div class="table-wrap">
               <table>
                 <thead>
                   <tr>
-                    <th>User</th>
-                    <th>Role</th>
-                    <th>Status</th>
-                    <th>Store / branch</th>
-                    <th>Last login</th>
-                    <th>Actions</th>
+                    <th>{{ 'User' | t }}</th>
+                    <th>{{ 'Role' | t }}</th>
+                    <th>{{ 'Status' | t }}</th>
+                    <th>{{ 'Store / branch' | t }}</th>
+                    <th>{{ 'Last login' | t }}</th>
+                    <th>{{ 'Actions' | t }}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -544,10 +544,10 @@
                         <strong>{{ user.fullName }}</strong
                         ><small>{{ user.email }}</small>
                       </td>
-                      <td>{{ label(user.role) }}</td>
+                      <td>{{ label(user.role) | t }}</td>
                       <td>
                         <span class="status" [class]="statusClass(user.status)">{{
-                          label(user.status)
+                          label(user.status) | t
                         }}</span>
                       </td>
                       <td>
@@ -566,10 +566,10 @@
                             [disabled]="actionBusy() === 'user:' + user.id"
                             (click)="updateUserStatus(user)"
                           >
-                            {{ user.status === 'ACTIVE' ? 'Deactivate' : 'Activate' }}
+                            {{ (user.status === 'ACTIVE' ? 'Deactivate' : 'Activate') | t }}
                           </button>
                         } @else {
-                          <span class="muted">Current admin</span>
+                          <span class="muted">{{ 'Current admin' | t }}</span>
                         }
                       </td>
                     </tr>
@@ -585,21 +585,21 @@
         <section class="panel">
           <div class="filters compact-filters">
             <label>
-              <span>Report status</span>
+              <span>{{ 'Report status' | t }}</span>
               <select
                 [value]="supportStatus()"
                 (change)="setSupportStatus($any($event.target).value)"
               >
-                <option value="">All statuses</option>
+                <option value="">{{ 'All statuses' | t }}</option>
                 @for (status of supportStatuses; track status) {
-                  <option [value]="status">{{ label(status) }}</option>
+                  <option [value]="status">{{ label(status) | t }}</option>
                 }
               </select>
             </label>
-            <button hlmBtn type="button" (click)="loadSupportReports()">Filter</button>
+            <button hlmBtn type="button" (click)="loadSupportReports()">{{ 'Filter' | t }}</button>
           </div>
           @if (!loading() && supportReports().length === 0) {
-            <p class="empty-state">No support reports found.</p>
+            <p class="empty-state">{{ 'No support reports found.' | t }}</p>
           } @else {
             <div class="report-list">
               @for (report of supportReports(); track report.id) {
@@ -608,25 +608,25 @@
                     <div>
                       <h3>{{ report.title }}</h3>
                       <span>
-                        Report #{{ report.id }} ·
-                        {{ report.submittedByEmail || 'Unknown reporter' }} ·
+                        {{ 'Report #' | t }}{{ report.id }} ·
+                        {{ report.submittedByEmail || ('Unknown reporter' | t) }} ·
                         {{ report.createdAt | date: 'dd MMM yyyy, HH:mm' }}
                       </span>
                     </div>
                     <span class="status" [class]="statusClass(report.status)">{{
-                      label(report.status)
+                      label(report.status) | t
                     }}</span>
                   </div>
                   <p class="report-description">{{ report.description }}</p>
                   <label class="inline-select">
-                    <span>Update status</span>
+                    <span>{{ 'Update status' | t }}</span>
                     <select
                       [value]="report.status"
                       [disabled]="actionBusy() === 'support:' + report.id"
                       (change)="setSupportReportStatus(report, $any($event.target).value)"
                     >
                       @for (status of supportStatuses; track status) {
-                        <option [value]="status">{{ label(status) }}</option>
+                        <option [value]="status">{{ label(status) | t }}</option>
                       }
                     </select>
                   </label>
@@ -640,17 +640,17 @@
       @case ('audit') {
         <section class="panel">
           @if (!loading() && auditLogs().length === 0) {
-            <p class="empty-state">No administrative changes have been recorded.</p>
+            <p class="empty-state">{{ 'No administrative changes have been recorded.' | t }}</p>
           } @else {
             <div class="table-wrap">
               <table>
                 <thead>
                   <tr>
-                    <th>Date</th>
-                    <th>Actor</th>
-                    <th>Action</th>
-                    <th>Resource</th>
-                    <th>Details</th>
+                    <th>{{ 'Date' | t }}</th>
+                    <th>{{ 'Actor' | t }}</th>
+                    <th>{{ 'Action' | t }}</th>
+                    <th>{{ 'Resource' | t }}</th>
+                    <th>{{ 'Details' | t }}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -660,8 +660,8 @@
                       <td>
                         {{ log.actorEmail }} <small>#{{ log.actorId }}</small>
                       </td>
-                      <td>{{ label(log.action) }}</td>
-                      <td>{{ label(log.resourceType) }} {{ log.resourceId || '' }}</td>
+                      <td>{{ label(log.action) | t }}</td>
+                      <td>{{ label(log.resourceType) | t }} {{ log.resourceId || '' }}</td>
                       <td class="details-cell">{{ log.details || '—' }}</td>
                     </tr>
                   }
@@ -675,7 +675,7 @@
       @case ('settings') {
         <section class="panel">
           @if (!loading() && settings().length === 0) {
-            <p class="empty-state">No system settings were returned.</p>
+            <p class="empty-state">{{ 'No system settings were returned.' | t }}</p>
           } @else {
             <div class="settings-list">
               @for (setting of settings(); track setting.key) {
@@ -683,7 +683,7 @@
                   <div>
                     <strong>{{ setting.key }}</strong>
                     <small
-                      >Last updated
+                      >{{ 'Last updated' | t }}
                       {{
                         setting.updatedAt ? (setting.updatedAt | date: 'dd MMM yyyy, HH:mm') : '—'
                       }}</small
@@ -693,7 +693,7 @@
                     type="text"
                     [value]="settingValue(setting)"
                     (input)="setSettingDraft(setting.key, $any($event.target).value)"
-                    [attr.aria-label]="'Value for ' + setting.key"
+                    [attr.aria-label]="'Value for {{key}}' | t: { key: setting.key }"
                   />
                   <button
                     hlmBtn
@@ -704,7 +704,7 @@
                     "
                     (click)="updateSetting(setting)"
                   >
-                    Save
+                    {{ 'Save' | t }}
                   </button>
                 </div>
               }

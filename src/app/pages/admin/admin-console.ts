@@ -1,6 +1,7 @@
 import { DatePipe, DOCUMENT } from '@angular/common';
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { HlmButton } from '@spartan-ng/helm/button';
+import { TranslatePipe } from '../../core/translate.pipe';
 import { finalize } from 'rxjs';
 import {
   AccountStatus,
@@ -51,7 +52,7 @@ function isCreatableUserRole(value: string): value is CreatableAdminUserRole {
 
 @Component({
   selector: 'app-admin-console',
-  imports: [DatePipe, HlmButton],
+  imports: [DatePipe, HlmButton, TranslatePipe],
   templateUrl: './admin-console.html',
   styleUrl: './admin-console.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

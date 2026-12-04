@@ -5,9 +5,11 @@ import { CustomerService } from '../core/customer.service';
 import { HlmButton } from '@spartan-ng/helm/button/src';
 import { apiErrorMessage } from '../core/api-error-message';
 import { apiFieldError, applyApiValidationErrors, notBlankValidator } from '../core/api-validation';
+import { LanguageService } from '../core/language.service';
+import { TranslatePipe } from '../core/translate.pipe';
 @Component({
   selector: 'app-customer-form',
-  imports: [ReactiveFormsModule, HlmButton],
+  imports: [ReactiveFormsModule, HlmButton, TranslatePipe],
   template: `
     <div class="backdrop" (click)="closed.emit()">
       <form
@@ -62,7 +64,7 @@ import { apiFieldError, applyApiValidationErrors, notBlankValidator } from '../c
         </label>
 
         @if (error()) {
-          <div class="alert" role="alert">{{ error() }}</div>
+          <div class="alert" role="alert">{{ error() | t }}</div>
         }
 
         <div class="actions">
@@ -132,9 +134,9 @@ import { apiFieldError, applyApiValidationErrors, notBlankValidator } from '../c
 export class CustomerForm {
   private fb = inject(FormBuilder);
   private api = inject(CustomerService);
+  readonly language = inject(LanguageService).language;
 
   customer = input<Customer | null>(null);
-  language = input<'bs' | 'en'>('bs');
   saved = output<Customer>();
   closed = output<void>();
 

@@ -1,45 +1,45 @@
 <section class="dashboard">
   <header class="page-heading">
     <div>
-      <p class="eyebrow">POINT OF SALE</p>
-      <h1>Create new order</h1>
-      <p class="subtitle">Choose products available in your branch and review the order.</p>
+      <p class="eyebrow">{{ 'POINT OF SALE' | t }}</p>
+      <h1>{{ 'Create new order' | t }}</h1>
+      <p class="subtitle">{{ 'Choose products available in your branch and review the order.' | t }}</p>
     </div>
     <div class="page-actions">
       @if (canCreateCustomers()) {
         <button class="new-order-button" type="button" (click)="openCustomerForm()">
-          <span aria-hidden="true">＋</span> Add customer
+          <span aria-hidden="true">＋</span> {{ 'Add customer' | t }}
         </button>
       }
       <button class="new-order-button" type="button" (click)="startNewOrder()">
-        <span aria-hidden="true">＋</span> New order
+        <span aria-hidden="true">＋</span> {{ 'New order' | t }}
       </button>
     </div>
   </header>
 
   @if (error()) {
-    <div class="notice notice-error" role="alert">{{ error() }}</div>
+    <div class="notice notice-error" role="alert">{{ error() | t }}</div>
   }
   @if (success()) {
-    <div class="notice notice-success" role="status">{{ success() }}</div>
+    <div class="notice notice-success" role="status">{{ success() | t }}</div>
   }
 
   <section class="shift-notice panel" aria-live="polite">
     <div>
       <strong>
-        {{ loadingShift() ? 'Checking shift status…' : shiftActive() ? 'Shift active' : 'No active shift' }}
+        {{ (loadingShift() ? 'Checking shift status…' : shiftActive() ? 'Shift active' : 'No active shift') | t }}
       </strong>
       @if (shiftError()) {
-        <p role="alert">{{ shiftError() }}</p>
+        <p role="alert">{{ shiftError() | t }}</p>
       } @else if (!loadingShift() && !shiftActive()) {
-        <p>Start a shift before creating orders or processing refunds.</p>
+        <p>{{ 'Start a shift before creating orders or processing refunds.' | t }}</p>
       }
       @if (shiftActionError()) {
-        <p role="alert">{{ shiftActionError() }}</p>
+        <p role="alert">{{ shiftActionError() | t }}</p>
       }
     </div>
     @if (shiftError()) {
-      <button class="new-order-button" type="button" (click)="loadShift()">Refresh shift</button>
+      <button class="new-order-button" type="button" (click)="loadShift()">{{ 'Refresh shift' | t }}</button>
     } @else if (canStartShift()) {
       <button
         class="new-order-button"
@@ -47,7 +47,7 @@
         [disabled]="shiftActionPending()"
         (click)="startShift()"
       >
-        {{ shiftActionPending() ? 'Starting shift…' : 'Start shift' }}
+        {{ (shiftActionPending() ? 'Starting shift…' : 'Start shift') | t }}
       </button>
     }
   </section>
@@ -56,31 +56,31 @@
     <section class="catalog-panel panel">
       <div class="panel-heading">
         <div>
-          <h2>Products</h2>
-          <p>Find an item and add it to the cart</p>
+          <h2>{{ 'Products' | t }}</h2>
+          <p>{{ 'Find an item and add it to the cart' | t }}</p>
         </div>
-        <span class="count-pill">{{ filteredProducts().length }} items</span>
+        <span class="count-pill">{{ filteredProducts().length }} {{ 'items' | t }}</span>
       </div>
       <label class="search-box">
         <span aria-hidden="true">⌕</span>
         <input
           type="search"
-          placeholder="Search products..."
-          aria-label="Search products"
+          [placeholder]="'Search products...' | t"
+          [attr.aria-label]="'Search products' | t"
           [value]="search()"
           (input)="search.set($any($event.target).value)"
         />
         @if (search()) {
-          <button type="button" aria-label="Clear search" (click)="search.set('')">×</button>
+          <button type="button" [attr.aria-label]="'Clear search' | t" (click)="search.set('')">×</button>
         }
       </label>
 
       @if (loadingProducts()) {
-        <div class="empty-state"><p>Loading products...</p></div>
+        <div class="empty-state"><p>{{ 'Loading products...' | t }}</p></div>
       } @else if (!filteredProducts().length) {
         <div class="empty-state">
           <span aria-hidden="true">⌕</span>
-          <p>{{ search() ? 'No products match your search.' : 'No products available yet.' }}</p>
+          <p>{{ (search() ? 'No products match your search.' : 'No products available yet.') | t }}</p>
         </div>
       } @else {
         <div class="product-list">
@@ -99,14 +99,14 @@
                 @if (product.sellingPrice != null) {
                   <b>{{ product.sellingPrice | currency: 'EUR' }}</b>
                 } @else {
-                  <span class="unavailable-price">Price unavailable</span>
+                  <span class="unavailable-price">{{ 'Price unavailable' | t }}</span>
                 }
-                <span>{{ product.availableQuantity }} in stock</span>
+                <span>{{ product.availableQuantity }} {{ 'in stock' | t }}</span>
               </div>
               <button
                 type="button"
                 class="add-button"
-                [attr.aria-label]="'Add ' + product.name + ' to cart'"
+                [attr.aria-label]="'Add {{name}} to cart' | t: { name: product.name }"
                 [disabled]="
                   product.sellingPrice == null ||
                   product.availableQuantity < 1 ||
@@ -130,9 +130,9 @@
           <span class="cart-emoji" aria-hidden="true">🛒</span>
           <div>
             <h2>
-              Cart <span class="cart-count">{{ itemCount() }}</span>
+              {{ 'Cart' | t }} <span class="cart-count">{{ itemCount() }}</span>
             </h2>
-            <p>{{ itemCount() }} {{ itemCount() === 1 ? 'item' : 'items' }} in this order</p>
+            <p>{{ itemCount() }} {{ (itemCount() === 1 ? 'item' : 'items') | t }} {{ 'in this order' | t }}</p>
           </div>
         </div>
         <button
@@ -141,7 +141,7 @@
           [disabled]="!cart().length"
           (click)="clearCart()"
         >
-          Clear cart
+          {{ 'Clear cart' | t }}
         </button>
       </div>
 
@@ -149,8 +149,8 @@
         @if (!cart().length) {
           <div class="empty-state cart-empty">
             <span aria-hidden="true">🛍️</span>
-            <strong>Your cart is empty</strong>
-            <p>Add products from the catalog to get started.</p>
+            <strong>{{ 'Your cart is empty' | t }}</strong>
+            <p>{{ 'Add products from the catalog to get started.' | t }}</p>
           </div>
         } @else {
           @for (item of cart(); track item.product.id) {
@@ -158,15 +158,15 @@
               <div class="cart-product-mark">{{ productInitial(item.product) }}</div>
               <div class="cart-item-info">
                 <strong>{{ item.product.name }}</strong>
-                <span>{{ item.product.sellingPrice ?? 0 | currency: 'EUR' }} each</span>
-                <span>{{ item.product.availableQuantity }} in stock</span>
+                <span>{{ item.product.sellingPrice ?? 0 | currency: 'EUR' }} {{ 'each' | t }}</span>
+                <span>{{ item.product.availableQuantity }} {{ 'in stock' | t }}</span>
                 <div
                   class="quantity-control"
-                  [attr.aria-label]="'Quantity for ' + item.product.name"
+                  [attr.aria-label]="'Quantity for {{name}}' | t: { name: item.product.name }"
                 >
                   <button
                     type="button"
-                    [attr.aria-label]="'Decrease ' + item.product.name"
+                    [attr.aria-label]="'Decrease {{name}}' | t: { name: item.product.name }"
                     (click)="changeQuantity(item.product.id, -1)"
                   >
                     −
@@ -175,7 +175,7 @@
                   <button
                     type="button"
                     [disabled]="item.quantity >= item.product.availableQuantity"
-                    [attr.aria-label]="'Increase ' + item.product.name"
+                    [attr.aria-label]="'Increase {{name}}' | t: { name: item.product.name }"
                     (click)="changeQuantity(item.product.id, 1)"
                   >
                     +
@@ -189,7 +189,7 @@
                 <button
                   type="button"
                   class="delete-button"
-                  [attr.aria-label]="'Remove ' + item.product.name"
+                  [attr.aria-label]="'Remove {{name}}' | t: { name: item.product.name }"
                   (click)="removeProduct(item.product.id)"
                 >
                   🗑️
@@ -203,43 +203,43 @@
       <section class="order-details">
         <div class="section-title">
           <span class="section-icon" aria-hidden="true">▤</span>
-          <h3>Order details</h3>
+          <h3>{{ 'Order details' | t }}</h3>
         </div>
 
         <div class="detail-row">
-          <span>Subtotal</span><strong>{{ subtotal() | currency: 'EUR' }}</strong>
+          <span>{{ 'Subtotal' | t }}</span><strong>{{ subtotal() | currency: 'EUR' }}</strong>
         </div>
       </section>
     </section>
 
     <aside class="checkout-panel">
       <label class="customer-picker">
-        <span>Customer (optional)</span>
+        <span>{{ 'Customer (optional)' | t }}</span>
         <select
-          aria-label="Select customer for order"
+          [attr.aria-label]="'Select customer for order' | t"
           [value]="selectedCustomerId() ?? ''"
           [disabled]="loadingCustomers() || !!customerError()"
           (change)="selectCustomer($event)"
         >
-          <option value="">Walk-in customer</option>
+          <option value="">{{ 'Walk-in customer' | t }}</option>
           @for (customer of customers(); track customer.id) {
             <option [value]="customer.id">{{ customer.fullName }}</option>
           }
         </select>
       </label>
       @if (loadingCustomers()) {
-        <p class="customer-status">Loading customers...</p>
+        <p class="customer-status">{{ 'Loading customers...' | t }}</p>
       } @else if (customerError()) {
-        <p class="customer-error" role="alert">{{ customerError() }}</p>
+        <p class="customer-error" role="alert">{{ customerError() | t }}</p>
       } @else if (!customers().length) {
-        <p class="customer-status">No customers available. You can continue as a walk-in.</p>
+        <p class="customer-status">{{ 'No customers available. You can continue as a walk-in.' | t }}</p>
       }
       <section class="payment-card">
         <div class="section-title">
           <span class="section-icon" aria-hidden="true">€</span>
-          <h3>Payment method</h3>
+          <h3>{{ 'Payment method' | t }}</h3>
         </div>
-        <div class="payment-options" role="group" aria-label="Payment method">
+        <div class="payment-options" role="group" [attr.aria-label]="'Payment method' | t">
           @for (method of ['CASH', 'CARD', 'UPI']; track method) {
             <button
               type="button"
@@ -254,7 +254,7 @@
 
       <footer class="total-card">
         <div class="total-row">
-          <span>Total amount</span>
+          <span>{{ 'Total amount' | t }}</span>
           <strong>{{ total() | currency: 'EUR' }}</strong>
         </div>
         <button
@@ -264,9 +264,9 @@
           (click)="proceedPayment()"
         >
           @if (submitting()) {
-            Creating order...
+            {{ 'Creating order...' | t }}
           } @else {
-            Proceed to payment <span aria-hidden="true">→</span>
+            {{ 'Proceed to payment' | t }} <span aria-hidden="true">→</span>
           }
         </button>
       </footer>
@@ -276,25 +276,25 @@
   <section class="recent-orders panel">
     <div class="panel-heading">
       <div>
-        <h2>Your recent orders</h2>
-        <p>Only orders created by your cashier account are shown.</p>
+        <h2>{{ 'Your recent orders' | t }}</h2>
+        <p>{{ 'Only orders created by your cashier account are shown.' | t }}</p>
       </div>
       <button type="button" class="new-order-button" (click)="loadOrders()">
-        {{ loadingOrders() ? 'Refreshing…' : 'Refresh history' }}
+        {{ (loadingOrders() ? 'Refreshing…' : 'Refresh history') | t }}
       </button>
     </div>
     @if (orderError()) {
-      <p class="notice notice-error" role="alert">{{ orderError() }}</p>
+      <p class="notice notice-error" role="alert">{{ orderError() | t }}</p>
     } @else if (loadingOrders()) {
-      <p class="empty-state">Loading your orders…</p>
+      <p class="empty-state">{{ 'Loading your orders…' | t }}</p>
     } @else if (!recentOrders().length) {
-      <p class="empty-state">You have not created any orders yet.</p>
+      <p class="empty-state">{{ 'You have not created any orders yet.' | t }}</p>
     } @else {
       <div class="recent-order-list">
         @for (order of recentOrders(); track order.id) {
           <div class="recent-order-row">
-            <strong>Order #{{ order.id }}</strong>
-            <span>{{ order.items.length }} items</span>
+            <strong>{{ 'Order #' | t }}{{ order.id }}</strong>
+            <span>{{ order.items.length }} {{ 'items' | t }}</span>
             <strong>{{ order.totalAmount | currency: 'EUR' }}</strong>
           </div>
         }
@@ -305,7 +305,6 @@
 
 @if (showCustomerForm() && canCreateCustomers()) {
   <app-customer-form
-    language="en"
     (saved)="onCustomerSaved($event)"
     (closed)="showCustomerForm.set(false)"
   />

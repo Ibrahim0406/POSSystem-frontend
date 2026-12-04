@@ -7,13 +7,14 @@ import { CustomerService } from '../../core/customer.service';
 import { Customer } from '../../core/models';
 import { toDate } from '../../core/loyalty';
 import { CustomerForm } from '../../shared/customer-form';
+import { TranslatePipe } from '../../core/translate.pipe';
 import { HlmButton } from '@spartan-ng/helm/button/src';
 import { AuthService } from '../../core/auth.service';
 import { apiErrorMessage } from '../../core/api-error-message';
 
 @Component({
   selector: 'app-customer-list',
-  imports: [DatePipe, CustomerForm, RouterLink, RouterLinkActive, RouterOutlet, HlmButton],
+  imports: [DatePipe, CustomerForm, RouterLink, RouterLinkActive, RouterOutlet, HlmButton, TranslatePipe],
   templateUrl: './customer-list.html',
   styleUrl: './customer-list.css',
 })

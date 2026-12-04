@@ -3,33 +3,40 @@
   <section class="left">
     <div class="head">
       <div>
-        <h1>Customers</h1>
+        <h1>{{ 'Customers' | t }}</h1>
         <p class="muted">
-          {{ customers().length }} {{ customers().length === 1 ? 'customer' : 'customers' }}
+          {{ customers().length }}
+          {{ (customers().length === 1 ? 'customer' : 'customers') | t }}
         </p>
       </div>
       @if (canCreateCustomer()) {
-        <button hlmBtn (click)="openCreateForm()">+ Add customer</button>
+        <button hlmBtn (click)="openCreateForm()">+ {{ 'Add customer' | t }}</button>
       }
     </div>
 
     <input
       class="search"
       type="search"
-      placeholder="Search by name or email..."
+      [placeholder]="'Search by name or email...' | t"
       [value]="query()"
       (input)="query.set($any($event.target).value)"
     />
 
     @if (error()) {
-      <div class="alert">{{ error() }}</div>
+      <div class="alert">{{ error() | t }}</div>
     }
 
     @if (loading()) {
-      <p class="muted center">Loading customers...</p>
+      <p class="muted center">{{ 'Loading customers...' | t }}</p>
     } @else if (customers().length === 0 && !error()) {
       <div class="empty">
-        <p>{{ query() ? 'No results for "' + query() + '".' : 'No customers yet.' }}</p>
+        <p>
+          {{
+            query()
+              ? ('No results for "{{query}}".' | t: { query: query() })
+              : ('No customers yet.' | t)
+          }}
+        </p>
       </div>
     } @else {
       <div class="grid">
@@ -38,11 +45,13 @@
             <span class="avatar">{{ initials(c.fullName) }}</span>
             <span class="info">
               <strong>{{ c.fullName }}</strong>
-              <span class="muted">{{ c.email || 'No email' }}</span>
-              <span class="muted">{{ c.phone || 'No phone' }}</span>
+              <span class="muted">{{ c.email || ('No email' | t) }}</span>
+              <span class="muted">{{ c.phone || ('No phone' | t) }}</span>
             </span>
             @if (c.createdAt && !hasDetail()) {
-              <span class="since muted">Since {{ date(c.createdAt) | date: 'MMM d, y' }}</span>
+              <span class="since muted">
+                {{ 'Since' | t }} {{ date(c.createdAt) | date: 'MMM d, y' }}
+              </span>
             }
           </a>
         }
@@ -58,7 +67,6 @@
 
 @if (showForm() && canCreateCustomer()) {
   <app-customer-form
-    language="en"
     (saved)="onSaved($event)"
     (closed)="showForm.set(false)"
   />

@@ -12,6 +12,7 @@ import { Router } from '@angular/router';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { distinctUntilChanged, forkJoin, skip } from 'rxjs';
 import { HlmButton } from '@spartan-ng/helm/button';
+import { TranslatePipe } from '../../core/translate.pipe';
 import { AuthService } from '../../core/auth.service';
 import { Order, OrderItem, ShiftReport } from '../../core/models';
 import { OrderService } from '../../core/order.service';
@@ -24,7 +25,7 @@ type DateFilter = 'all' | 'today' | 'week' | 'month' | 'custom';
 
 @Component({
   selector: 'app-order-history',
-  imports: [CurrencyPipe, DatePipe, HlmButton],
+  imports: [CurrencyPipe, DatePipe, HlmButton, TranslatePipe],
   templateUrl: './order-history.html',
   styleUrl: './order-history.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

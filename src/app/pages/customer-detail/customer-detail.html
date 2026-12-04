@@ -1,9 +1,9 @@
-<a routerLink="/customers" class="back">← All customers</a>
+<a routerLink="/customers" class="back">← {{ 'All customers' | t }}</a>
 
 @if (loading()) {
-  <p class="muted center">Loading customer details...</p>
+  <p class="muted center">{{ 'Loading customer details...' | t }}</p>
 } @else if (error() && !customer()) {
-  <div class="alert">{{ error() }}</div>
+  <div class="alert">{{ error() | t }}</div>
 } @else if (customer(); as c) {
   <section class="profile">
     <span class="avatar">{{ c.fullName.slice(0, 1).toUpperCase() }}</span>
@@ -13,45 +13,45 @@
         <span>✉ {{ c.email || '—' }}</span>
         <span>☎ {{ c.phone || '—' }}</span>
         @if (c.createdAt) {
-          <span>Customer since {{ date(c.createdAt) | date: 'MMM d, y' }}</span>
+          <span>{{ 'Customer since' | t }} {{ date(c.createdAt) | date: 'MMM d, y' }}</span>
         }
       </div>
     </div>
     @if (canManageCustomer()) {
       <div class="btns">
-        <button hlmBtn variant="outline" (click)="editing.set(true)">Edit</button>
-        <button hlmBtn variant="destructive" (click)="remove()">Delete</button>
+        <button hlmBtn variant="outline" (click)="editing.set(true)">{{ 'Edit' | t }}</button>
+        <button hlmBtn variant="destructive" (click)="remove()">{{ 'Delete' | t }}</button>
       </div>
     }
   </section>
 
   @if (error()) {
-    <div class="alert">{{ error() }}</div>
+    <div class="alert">{{ error() | t }}</div>
   }
 
   <section class="stats">
     <div class="stat">
-      <span class="label">Total orders</span>
+      <span class="label">{{ 'Total orders' | t }}</span>
       <span class="value">{{ totalOrders() }}</span>
     </div>
     <div class="stat">
-      <span class="label">Total spent</span>
+      <span class="label">{{ 'Total spent' | t }}</span>
       <span class="value">{{ totalSpent() | currency: 'EUR' }}</span>
     </div>
     <div class="stat accent">
-      <span class="label">Loyalty points</span>
+      <span class="label">{{ 'Loyalty points' | t }}</span>
       <span class="value">⭐ {{ loyaltyPoints() }}</span>
-      <span class="hint">1 point for every {{ spendPerPoint }} spent</span>
+      <span class="hint">{{ '1 point for every {{amount}} spent' | t: { amount: spendPerPoint } }}</span>
     </div>
     <div class="stat">
-      <span class="label">Average order</span>
+      <span class="label">{{ 'Average order' | t }}</span>
       <span class="value">{{ avgOrder() | currency: 'EUR' }}</span>
     </div>
   </section>
 
-  <h2>Purchase history</h2>
+  <h2>{{ 'Purchase history' | t }}</h2>
   @if (sortedOrders().length === 0) {
-    <div class="empty">This customer has no orders yet.</div>
+    <div class="empty">{{ 'This customer has no orders yet.' | t }}</div>
   } @else {
     <div class="orders">
       @for (o of sortedOrders(); track o.id) {
@@ -62,7 +62,7 @@
             <span class="muted obranch">{{ o.branch?.name || '' }}</span>
             <span class="pay">{{ o.paymentType || '—' }}</span>
             <span class="muted">
-              {{ o.items.length }} {{ o.items.length === 1 ? 'item' : 'items' }}
+              {{ o.items.length }} {{ (o.items.length === 1 ? 'item' : 'items') | t }}
             </span>
             <strong class="total">{{ o.totalAmount | currency: 'EUR' }}</strong>
             <span class="chev">{{ expanded().has(o.id) ? '▲' : '▼' }}</span>
@@ -72,16 +72,16 @@
             <table class="items">
               <thead>
                 <tr>
-                  <th>Product</th>
-                  <th>Qty</th>
-                  <th>Price</th>
-                  <th>Total</th>
+                  <th>{{ 'Product' | t }}</th>
+                  <th>{{ 'Qty' | t }}</th>
+                  <th>{{ 'Price' | t }}</th>
+                  <th>{{ 'Total' | t }}</th>
                 </tr>
               </thead>
               <tbody>
                 @for (it of o.items; track it.id) {
                   <tr>
-                    <td>{{ it.product?.name || 'Product #' + it.productId }}</td>
+                    <td>{{ it.product?.name || (('Product #' | t) + it.productId) }}</td>
                     <td>{{ it.quantity }}</td>
                     <td>{{ it.price / (it.quantity || 1) | currency: 'EUR' }}</td>
                     <td>{{ it.price | currency: 'EUR' }}</td>
@@ -98,7 +98,7 @@
   @if (editing() && canManageCustomer()) {
     <app-customer-form
       [customer]="c"
-      language="en"
+
       (saved)="onSaved($event)"
       (closed)="editing.set(false)"
     />

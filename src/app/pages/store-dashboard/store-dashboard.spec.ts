@@ -67,6 +67,80 @@ describe('StoreDashboard', () => {
     expect(fixture.componentInstance.orders()).toEqual([]);
   });
 
+  it('lets catalog managers select a category by name when creating a product', async () => {
+    const category = { id: 12, name: 'Drinks', storeId: 7 };
+    const user = signal({
+      id: 2,
+      fullName: 'Manager',
+      email: 'manager@example.com',
+      role: 'ROLE_STORE_MANAGER',
+      storeId: 7,
+    });
+    const api = {
+      getStoreForEmployee: () => of({ id: 7, brand: 'Store', status: 'ACTIVE' }),
+      getBranches: () => of([]),
+      getProducts: () => of([]),
+      getCategories: () => of([category, { name: 'Missing ID', storeId: 7 }]),
+      getStoreEmployees: () => of([]),
+      getInventory: () => of([]),
+      getOrders: () => of([]),
+      getRefunds: () => of([]),
+      getShiftReports: () => of([]),
+      createProduct: vi.fn(() => of({ id: 9 })),
+    };
+
+    TestBed.configureTestingModule({
+      imports: [StoreDashboard],
+      providers: [
+        {
+          provide: AuthService,
+          useValue: {
+            user: () => user(),
+            role: computed(() => 'STORE_MANAGER'),
+            scopeKey: computed(() => `${user().id}:${user().storeId}`),
+          },
+        },
+        { provide: StoreOperationsService, useValue: api },
+      ],
+    });
+
+    const fixture = TestBed.createComponent(StoreDashboard);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const dashboard = fixture.componentInstance;
+
+    dashboard.section.set('catalog');
+    dashboard.openCreateProduct();
+    dashboard.productDraft.set({
+      sku: 'DRINK-1',
+      name: 'Water',
+      mrp: '10',
+      description: '',
+      sellingPrice: '8',
+      brand: '',
+      imageUrl: '',
+      categoryId: '',
+    });
+    fixture.detectChanges();
+
+    const categorySelect = fixture.nativeElement.querySelector(
+      '#product-category',
+    ) as HTMLSelectElement;
+    expect(Array.from(categorySelect.options).map((option) => option.textContent?.trim())).toEqual([
+      'Choose a category',
+      'Drinks',
+    ]);
+
+    categorySelect.value = String(category.id);
+    categorySelect.dispatchEvent(new Event('change'));
+    fixture.detectChanges();
+    dashboard.saveProduct({ preventDefault: vi.fn() } as unknown as Event);
+
+    expect(api.createProduct).toHaveBeenCalledWith(
+      expect.objectContaining({ categoryId: category.id }),
+    );
+  });
+
   it('lets Store Managers create and edit branches but rejects store-level employee roles', async () => {
     const branch = {
       id: 3,

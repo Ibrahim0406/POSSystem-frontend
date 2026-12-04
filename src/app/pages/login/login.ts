@@ -12,6 +12,7 @@ import {
   authResponseMessage,
 } from '../../core/auth-error-message';
 import { apiFieldError, applyApiValidationErrors } from '../../core/api-validation';
+import { TranslatePipe } from '../../core/translate.pipe';
 
 @Component({
   selector: 'app-login',
@@ -22,23 +23,24 @@ import { apiFieldError, applyApiValidationErrors } from '../../core/api-validati
     HlmCardImports,
     HlmInputImports,
     HlmLabelImports,
+    TranslatePipe,
   ],
   template: `
     <main class="auth-page">
       <hlm-card class="login-card" aria-labelledby="login-title">
         <hlm-card-header class="card-header">
           <div class="header-main">
-            <a class="brand" routerLink="/" aria-label="POS System home">
+            <a class="brand" routerLink="/" [attr.aria-label]="'POS System home' | t">
               <span class="brand-mark" aria-hidden="true">P</span>
               <span>POS System</span>
             </a>
             <div class="card-heading">
-              <h1 hlmCardTitle id="login-title">Login to your account</h1>
-              <p hlmCardDescription>Enter your email below to login to your account.</p>
+              <h1 hlmCardTitle id="login-title">{{ 'Login to your account' | t }}</h1>
+              <p hlmCardDescription>{{ 'Enter your email below to login to your account.' | t }}</p>
             </div>
           </div>
           <div hlmCardAction>
-            <a hlmBtn variant="link" routerLink="/signup">Sign Up</a>
+            <a hlmBtn variant="link" routerLink="/signup">{{ 'Sign Up' | t }}</a>
           </div>
         </hlm-card-header>
 
@@ -46,14 +48,14 @@ import { apiFieldError, applyApiValidationErrors } from '../../core/api-validati
           <form id="login-form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
             <div class="fields">
               <div class="field">
-                <label hlmLabel for="login-email">Email</label>
+                <label hlmLabel for="login-email">{{ 'Email' | t }}</label>
                 <input
                   id="login-email"
                   type="email"
                   hlmInput
                   formControlName="email"
                   autocomplete="email"
-                  placeholder="name@example.com"
+                  [placeholder]="'name@example.com' | t"
                   required
                   [attr.aria-invalid]="hasError('email')"
                   [attr.aria-describedby]="hasError('email') ? 'login-email-error' : null"
@@ -63,17 +65,17 @@ import { apiFieldError, applyApiValidationErrors } from '../../core/api-validati
                 }
               </div>
 
-              <a class="text-link" routerLink="/forgot-password">Forgot password?</a>
+              <a class="text-link" routerLink="/forgot-password">{{ 'Forgot password?' | t }}</a>
 
               <div class="field">
-                <label hlmLabel for="login-password">Password</label>
+                <label hlmLabel for="login-password">{{ 'Password' | t }}</label>
                 <input
                   id="login-password"
                   type="password"
                   hlmInput
                   formControlName="password"
                   autocomplete="current-password"
-                  placeholder="Enter your password"
+                  [placeholder]="'Enter your password' | t"
                   required
                   [attr.aria-invalid]="hasError('password')"
                   [attr.aria-describedby]="hasError('password') ? 'login-password-error' : null"
@@ -87,7 +89,7 @@ import { apiFieldError, applyApiValidationErrors } from '../../core/api-validati
             </div>
 
             @if (error()) {
-              <p class="form-error" role="alert">{{ error() }}</p>
+              <p class="form-error" role="alert">{{ error() | t }}</p>
             }
             @if (canResendConfirmation()) {
               <div class="resend">
@@ -98,10 +100,10 @@ import { apiFieldError, applyApiValidationErrors } from '../../core/api-validati
                   [disabled]="resending()"
                   (click)="resendConfirmation()"
                 >
-                  {{ resending() ? 'Sending…' : 'Resend confirmation email' }}
+                  {{ (resending() ? 'Sending…' : 'Resend confirmation email') | t }}
                 </button>
                 @if (resendMessage()) {
-                  <p role="status">{{ resendMessage() }}</p>
+                  <p role="status">{{ resendMessage() | t }}</p>
                 }
               </div>
             }
@@ -116,7 +118,7 @@ import { apiFieldError, applyApiValidationErrors } from '../../core/api-validati
             form="login-form"
             [disabled]="loading()"
           >
-            {{ loading() ? 'Signing in…' : 'Login' }}
+            {{ (loading() ? 'Signing in…' : 'Login') | t }}
           </button>
         </hlm-card-footer>
       </hlm-card>

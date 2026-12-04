@@ -1,12 +1,12 @@
 <section class="workspace">
   <header class="workspace-header">
     <div>
-      <p class="eyebrow">Store workspace</p>
+      <p class="eyebrow">{{ 'Store workspace' | t }}</p>
       <h1>
         {{
-          isBranchManager()
+          (isBranchManager()
             ? branches()[0]?.name || 'Branch dashboard'
-            : store()?.brand || 'Store dashboard'
+            : store()?.brand || 'Store dashboard') | t
         }}
       </h1>
       <p class="muted">
@@ -15,26 +15,28 @@
             isBranchManager()
               ? 'Manage inventory and activity for your assigned branch.'
               : store()?.description || 'Manage your store operations and branches.'
+            | t
           }}
         } @else {
           {{
             isBranchManager()
               ? 'Manage inventory and activity for your assigned branch.'
               : 'Manage your store operations and branches.'
+            | t
           }}
         }
       </p>
     </div>
     @if (branches().length > 0) {
       <label class="branch-picker">
-        <span>Branch</span>
+        <span>{{ 'Branch' | t }}</span>
         <select
           [value]="isBranchManager() ? (selectedBranchId() ?? '') : (selectedBranchId() ?? 'all')"
           (change)="selectBranch($any($event.target).value)"
           [disabled]="isBranchManager()"
         >
           @if (!isBranchManager()) {
-            <option value="all">Sve poslovnice</option>
+            <option value="all">{{ 'All branches' | t }}</option>
           }
           @for (branch of branches(); track branch.id) {
             <option [value]="branch.id">{{ branch.name }}</option>
@@ -45,13 +47,13 @@
   </header>
 
   @if (actionError()) {
-    <div class="alert" role="alert">{{ actionError() }}</div>
+    <div class="alert" role="alert">{{ actionError() | t }}</div>
   }
   @if (notice()) {
-    <div class="notice" role="status">{{ notice() }}</div>
+    <div class="notice" role="status">{{ notice() | t }}</div>
   }
 
-  <nav class="section-nav" aria-label="Store workspace sections">
+  <nav class="section-nav" [attr.aria-label]="'Store workspace sections' | t">
     <button
       hlmBtn
       variant="ghost"
@@ -59,7 +61,7 @@
       [class.active]="section() === 'overview'"
       (click)="selectSection('overview')"
     >
-      Overview
+      {{ 'Overview' | t }}
     </button>
     @if (canManageBranches()) {
       <button
@@ -69,7 +71,7 @@
         [class.active]="section() === 'branches'"
         (click)="selectSection('branches')"
       >
-        Branches
+        {{ 'Branches' | t }}
       </button>
     }
     @if (canManageCatalog()) {
@@ -80,7 +82,7 @@
         [class.active]="section() === 'catalog'"
         (click)="selectSection('catalog')"
       >
-        Products & categories
+        {{ 'Products & categories' | t }}
       </button>
     }
     @if (canManageInventory()) {
@@ -91,7 +93,7 @@
         [class.active]="section() === 'inventory'"
         (click)="selectSection('inventory')"
       >
-        Inventory
+        {{ 'Inventory' | t }}
       </button>
     }
     @if (canManageEmployees()) {
@@ -102,7 +104,7 @@
         [class.active]="section() === 'employees'"
         (click)="selectSection('employees')"
       >
-        Employees
+        {{ 'Employees' | t }}
       </button>
     }
     @if (canViewCustomers()) {
@@ -113,7 +115,7 @@
         [class.active]="section() === 'customers'"
         (click)="selectSection('customers')"
       >
-        Customers
+        {{ 'Customers' | t }}
       </button>
     }
     <button
@@ -123,7 +125,7 @@
       [class.active]="section() === 'orders'"
       (click)="selectSection('orders')"
     >
-      Orders
+      {{ 'Orders' | t }}
     </button>
     <button
       hlmBtn
@@ -132,7 +134,7 @@
       [class.active]="section() === 'refunds'"
       (click)="selectSection('refunds')"
     >
-      Refunds
+      {{ 'Refunds' | t }}
     </button>
     <button
       hlmBtn
@@ -141,44 +143,44 @@
       [class.active]="section() === 'reports'"
       (click)="selectSection('reports')"
     >
-      Shifts & reports
+      {{ 'Shifts & reports' | t }}
     </button>
   </nav>
 
   @if (loading()) {
-    <div class="empty" role="status">Loading store data…</div>
+    <div class="empty" role="status">{{ 'Loading store data…' | t }}</div>
   } @else {
     @if (section() === 'overview') {
-      <section class="overview-grid" aria-label="Store overview">
+      <section class="overview-grid" [attr.aria-label]="'Store overview' | t">
         <article class="metric">
-          <span class="muted">{{ isBranchManager() ? 'Assigned branch' : 'Branches' }}</span>
+          <span class="muted">{{ (isBranchManager() ? 'Assigned branch' : 'Branches') | t }}</span>
           <strong>{{ isBranchManager() ? branches()[0]?.name : branches().length }}</strong>
         </article>
         @if (canManageCatalog()) {
           <article class="metric">
-            <span class="muted">Products</span>
+            <span class="muted">{{ 'Products' | t }}</span>
             <strong>{{ products().length }}</strong>
           </article>
         }
         <article class="metric">
-          <span class="muted">Employees</span>
+          <span class="muted">{{ 'Employees' | t }}</span>
           <strong>{{ employees().length }}</strong>
         </article>
         <article class="metric">
-          <span class="muted">Orders in selected branch</span>
+          <span class="muted">{{ 'Orders in selected branch' | t }}</span>
           <strong>{{ orders().length }}</strong>
         </article>
         <article class="metric">
-          <span class="muted">Refunds in selected branch</span>
+          <span class="muted">{{ 'Refunds in selected branch' | t }}</span>
           <strong>{{ refunds().length }}</strong>
         </article>
         @if (!branches().length) {
           <article class="empty callout">
-            <h2>No branches yet</h2>
-            <p>Create your first branch to manage stock and branch activity.</p>
+            <h2>{{ 'No branches yet' | t }}</h2>
+            <p>{{ 'Create your first branch to manage stock and branch activity.' | t }}</p>
             @if (canCreateBranch()) {
               <button hlmBtn type="button" (click)="selectSection('branches'); openCreateBranch()">
-                Create branch
+                {{ 'Create branch' | t }}
               </button>
             }
           </article>
@@ -190,20 +192,20 @@
       <section class="panel">
         <div class="panel-heading">
           <div>
-            <h2>Branches</h2>
-            <p class="muted">Branches are automatically attached to your store.</p>
+            <h2>{{ 'Branches' | t }}</h2>
+            <p class="muted">{{ 'Branches are automatically attached to your store.' | t }}</p>
           </div>
           @if (canCreateBranch()) {
-            <button hlmBtn type="button" (click)="openCreateBranch()">Add branch</button>
+            <button hlmBtn type="button" (click)="openCreateBranch()">{{ 'Add branch' | t }}</button>
           }
         </div>
 
         @if (showBranchForm()) {
           <form class="editor" (submit)="saveBranch($event)">
-            <h3>{{ branchEditingId() ? 'Edit branch' : 'New branch' }}</h3>
+            <h3>{{ (branchEditingId() ? 'Edit branch' : 'New branch') | t }}</h3>
             <div class="form-grid">
               <label
-                >Branch name<input
+                >{{ 'Branch name' | t }}<input
                   required
                   [value]="branchDraft().name"
                   (input)="updateBranchField('name', $any($event.target).value)"
@@ -211,11 +213,11 @@
                   [attr.aria-describedby]="fieldError('name') ? 'branch-name-error' : null"
                 />
                 @if (fieldError('name')) {
-                  <small id="branch-name-error" class="field-error">{{ fieldError('name') }}</small>
+                  <small id="branch-name-error" class="field-error">{{ fieldError('name') | t }}</small>
                 }
               </label>
               <label
-                >Address<input
+                >{{ 'Address' | t }}<input
                   required
                   [value]="branchDraft().address"
                   (input)="updateBranchField('address', $any($event.target).value)"
@@ -229,7 +231,7 @@
                 }
               </label>
               <label
-                >Phone<input
+                >{{ 'Phone' | t }}<input
                   required
                   [value]="branchDraft().phoneNumber"
                   (input)="updateBranchField('phoneNumber', $any($event.target).value)"
@@ -243,7 +245,7 @@
                 }
               </label>
               <label
-                >Email<input
+                >{{ 'Email' | t }}<input
                   required
                   type="email"
                   [value]="branchDraft().email"
@@ -258,7 +260,7 @@
                 }
               </label>
               <label
-                >Opens<input
+                >{{ 'Opens' | t }}<input
                   required
                   type="time"
                   [value]="branchDraft().openTime"
@@ -273,7 +275,7 @@
                 }
               </label>
               <label
-                >Closes<input
+                >{{ 'Closes' | t }}<input
                   required
                   type="time"
                   [value]="branchDraft().closeTime"
@@ -291,9 +293,9 @@
               </label>
             </div>
             <fieldset class="days">
-              <legend>Working days</legend>
+              <legend>{{ 'Working days' | t }}</legend>
               @if (fieldError('workingDays')) {
-                <small class="field-error" role="alert">{{ fieldError('workingDays') }}</small>
+                <small class="field-error" role="alert">{{ fieldError('workingDays') | t }}</small>
               }
               @for (day of workingDays; track day) {
                 <label class="check">
@@ -302,34 +304,34 @@
                     [checked]="branchDraft().workingDays.includes(day)"
                     (change)="toggleWorkingDay(day, $any($event.target).checked)"
                   />
-                  {{ day }}
+                  {{ day | t }}
                 </label>
               }
             </fieldset>
             <div class="actions">
               <button hlmBtn variant="outline" type="button" (click)="showBranchForm.set(false)">
-                Cancel
+                {{ 'Cancel' | t }}
               </button>
               <button hlmBtn type="submit" [disabled]="actionBusy()">
-                {{ actionBusy() ? 'Saving…' : 'Save branch' }}
+                {{ (actionBusy() ? 'Saving…' : 'Save branch') | t }}
               </button>
             </div>
           </form>
         }
 
         @if (!branches().length && !showBranchForm()) {
-          <div class="empty">No branches found.</div>
+          <div class="empty">{{ 'No branches found.' | t }}</div>
         } @else {
           <div class="table-wrap">
             <table>
               <thead>
                 <tr>
-                  <th>Name</th>
-                  <th>Address</th>
-                  <th>Phone</th>
-                  <th>Working days</th>
-                  <th>Hours</th>
-                  <th>Actions</th>
+                  <th>{{ 'Name' | t }}</th>
+                  <th>{{ 'Address' | t }}</th>
+                  <th>{{ 'Phone' | t }}</th>
+                  <th>{{ 'Working days' | t }}</th>
+                  <th>{{ 'Hours' | t }}</th>
+                  <th>{{ 'Actions' | t }}</th>
                 </tr>
               </thead>
               <tbody>
@@ -348,7 +350,7 @@
                         type="button"
                         (click)="editBranch(branch)"
                       >
-                        Edit
+                        {{ 'Edit' | t }}
                       </button>
                       <button
                         hlmBtn
@@ -357,7 +359,7 @@
                         type="button"
                         (click)="requestDelete({ type: 'branch', id: branch.id })"
                       >
-                        Delete
+                        {{ 'Delete' | t }}
                       </button>
                     </td>
                   </tr>
@@ -373,29 +375,24 @@
       <section class="panel">
         <div class="panel-heading">
           <div>
-            <h2>Products & categories</h2>
-            <p class="muted">Catalog data is scoped to the current store.</p>
+            <h2>{{ 'Products & categories' | t }}</h2>
+            <p class="muted">{{ 'Catalog data is scoped to the current store.' | t }}</p>
           </div>
-          <button hlmBtn type="button" (click)="openCreateProduct()">Add product</button>
+          <button hlmBtn type="button" (click)="openCreateProduct()">{{ 'Add product' | t }}</button>
         </div>
 
         <div class="catalog-grid">
           <section class="subpanel">
             <div class="panel-heading compact">
-              <h3>Categories</h3>
+              <h3>{{ 'Categories' | t }}</h3>
               <button hlmBtn variant="outline" type="button" (click)="openCreateCategory()">
-                Add category
+                {{ 'Add category' | t }}
               </button>
             </div>
-            <p class="warning">
-              The backend category response currently omits category IDs. Categories can be listed
-              and created, but editing/deleting them and selecting them by name is unavailable until
-              the backend returns IDs.
-            </p>
             @if (showCategoryForm()) {
               <form class="inline-editor" (submit)="saveCategory($event)">
                 <label>
-                  Category name
+                  {{ 'Category name' | t }}
                   <input
                     required
                     [value]="categoryName()"
@@ -416,14 +413,14 @@
                     type="button"
                     (click)="showCategoryForm.set(false)"
                   >
-                    Cancel
+                    {{ 'Cancel' | t }}
                   </button>
-                  <button hlmBtn type="submit" [disabled]="actionBusy()">Save</button>
+                  <button hlmBtn type="submit" [disabled]="actionBusy()">{{ 'Save' | t }}</button>
                 </div>
               </form>
             }
             @if (!categories().length) {
-              <p class="muted">No categories found.</p>
+              <p class="muted">{{ 'No categories found.' | t }}</p>
             } @else {
               <ul class="simple-list">
                 @for (category of categories(); track $index) {
@@ -438,7 +435,7 @@
                           type="button"
                           (click)="editCategory(category)"
                         >
-                          Edit
+                          {{ 'Edit' | t }}
                         </button>
                         <button
                           hlmBtn
@@ -447,11 +444,11 @@
                           type="button"
                           (click)="requestDelete({ type: 'category', id: category.id! })"
                         >
-                          Delete
+                          {{ 'Delete' | t }}
                         </button>
                       </span>
                     } @else {
-                      <span class="muted small-text">ID unavailable</span>
+                      <span class="muted small-text">{{ 'ID unavailable' | t }}</span>
                     }
                   </li>
                 }
@@ -462,10 +459,10 @@
 
         @if (showProductForm()) {
           <form class="editor" (submit)="saveProduct($event)">
-            <h3>{{ productEditingId() ? 'Edit product' : 'New product' }}</h3>
+            <h3>{{ (productEditingId() ? 'Edit product' : 'New product') | t }}</h3>
             <div class="form-grid">
               <label
-                >SKU<input
+                >{{ 'SKU' | t }}<input
                   required
                   [value]="productDraft().sku"
                   (input)="updateProductField('sku', $any($event.target).value)"
@@ -473,11 +470,11 @@
                   [attr.aria-describedby]="fieldError('sku') ? 'product-sku-error' : null"
                 />
                 @if (fieldError('sku')) {
-                  <small id="product-sku-error" class="field-error">{{ fieldError('sku') }}</small>
+                  <small id="product-sku-error" class="field-error">{{ fieldError('sku') | t }}</small>
                 }
               </label>
               <label
-                >Name<input
+                >{{ 'Name' | t }}<input
                   required
                   [value]="productDraft().name"
                   (input)="updateProductField('name', $any($event.target).value)"
@@ -486,12 +483,12 @@
                 />
                 @if (fieldError('name')) {
                   <small id="product-name-error" class="field-error">{{
-                    fieldError('name')
+                    fieldError('name') | t
                   }}</small>
                 }
               </label>
               <label
-                >Retail price<input
+                >{{ 'Retail price' | t }}<input
                   required
                   type="number"
                   min="0.01"
@@ -505,12 +502,12 @@
                 />
                 @if (fieldError('sellingPrice')) {
                   <small id="product-selling-price-error" class="field-error">{{
-                    fieldError('sellingPrice')
+                    fieldError('sellingPrice') | t
                   }}</small>
                 }
               </label>
               <label
-                >MRP<input
+                >{{ 'MRP' | t }}<input
                   required
                   type="number"
                   min="0.01"
@@ -521,11 +518,11 @@
                   [attr.aria-describedby]="fieldError('mrp') ? 'product-mrp-error' : null"
                 />
                 @if (fieldError('mrp')) {
-                  <small id="product-mrp-error" class="field-error">{{ fieldError('mrp') }}</small>
+                  <small id="product-mrp-error" class="field-error">{{ fieldError('mrp') | t }}</small>
                 }
               </label>
               <label
-                >Brand<input
+                >{{ 'Brand' | t }}<input
                   [value]="productDraft().brand"
                   (input)="updateProductField('brand', $any($event.target).value)"
                   [attr.aria-invalid]="!!fieldError('brand')"
@@ -533,12 +530,12 @@
                 />
                 @if (fieldError('brand')) {
                   <small id="product-brand-error" class="field-error">{{
-                    fieldError('brand')
+                    fieldError('brand') | t
                   }}</small>
                 }
               </label>
               <label
-                >Image URL<input
+                >{{ 'Image URL' | t }}<input
                   type="url"
                   [value]="productDraft().imageUrl"
                   (input)="updateProductField('imageUrl', $any($event.target).value)"
@@ -547,12 +544,12 @@
                 />
                 @if (fieldError('imageUrl')) {
                   <small id="product-image-error" class="field-error">{{
-                    fieldError('imageUrl')
+                    fieldError('imageUrl') | t
                   }}</small>
                 }
               </label>
               <label class="wide"
-                >Description<textarea
+                >{{ 'Description' | t }}<textarea
                   rows="2"
                   [value]="productDraft().description"
                   (input)="updateProductField('description', $any($event.target).value)"
@@ -563,58 +560,74 @@
                 ></textarea>
                 @if (fieldError('description')) {
                   <small id="product-description-error" class="field-error">{{
-                    fieldError('description')
+                    fieldError('description') | t
                   }}</small>
                 }
               </label>
               <label class="wide">
-                Category ID
-                <input
-                  type="number"
-                  min="1"
+                {{ 'Category' | t }}
+                <select
+                  id="product-category"
                   [required]="!productEditingId()"
+                  [disabled]="!availableCategories().length"
                   [value]="productDraft().categoryId"
-                  (input)="updateProductField('categoryId', $any($event.target).value)"
+                  (change)="updateProductField('categoryId', $any($event.target).value)"
                   [attr.aria-invalid]="!!fieldError('categoryId')"
                   [attr.aria-describedby]="
                     fieldError('categoryId') ? 'product-category-error' : null
                   "
-                />
+                >
+                  @if (productEditingId()) {
+                    <option value="">{{ 'Keep current category' | t }}</option>
+                  } @else {
+                    <option value="">{{ 'Choose a category' | t }}</option>
+                  }
+                  @for (category of availableCategories(); track category.id) {
+                    <option [value]="category.id">{{ category.name }}</option>
+                  }
+                </select>
+                @if (categories().length && !availableCategories().length) {
+                  <small class="muted">
+                    {{ 'Categories are missing IDs, so they cannot be selected.' | t }}
+                  </small>
+                } @else if (!categories().length) {
+                  <small class="muted">{{ 'No categories are available.' | t }}</small>
+                }
                 @if (fieldError('categoryId')) {
                   <small id="product-category-error" class="field-error">{{
-                    fieldError('categoryId')
+                    fieldError('categoryId') | t
                   }}</small>
                 }
               </label>
             </div>
             <p class="muted">
               @if (productEditingId()) {
-                Leave Category ID empty to keep the current category.
+                {{ 'Leave the category unselected to keep the current category.' | t }}
               } @else {
-                Enter an existing category ID; the current category list does not include IDs.
+                {{ 'Choose an existing category.' | t }}
               }
             </p>
             <div class="actions">
               <button hlmBtn variant="outline" type="button" (click)="showProductForm.set(false)">
-                Cancel
+                {{ 'Cancel' | t }}
               </button>
-              <button hlmBtn type="submit" [disabled]="actionBusy()">Save product</button>
+              <button hlmBtn type="submit" [disabled]="actionBusy()">{{ 'Save product' | t }}</button>
             </div>
           </form>
         }
 
         @if (!products().length) {
-          <div class="empty">No products found.</div>
+          <div class="empty">{{ 'No products found.' | t }}</div>
         } @else {
           <div class="table-wrap">
             <table>
               <thead>
                 <tr>
-                  <th>Product</th>
+                  <th>{{ 'Product' | t }}</th>
                   <th>SKU</th>
-                  <th>Category</th>
-                  <th>Price</th>
-                  <th>Actions</th>
+                  <th>{{ 'Category' | t }}</th>
+                  <th>{{ 'Price' | t }}</th>
+                  <th>{{ 'Actions' | t }}</th>
                 </tr>
               </thead>
               <tbody>
@@ -635,7 +648,7 @@
                         type="button"
                         (click)="editProduct(product)"
                       >
-                        Edit
+                        {{ 'Edit' | t }}
                       </button>
                       <button
                         hlmBtn
@@ -644,7 +657,7 @@
                         type="button"
                         (click)="requestDelete({ type: 'product', id: product.id })"
                       >
-                        Delete
+                        {{ 'Delete' | t }}
                       </button>
                     </td>
                   </tr>
@@ -660,9 +673,9 @@
       <section class="panel">
         <div class="panel-heading">
           <div>
-            <h2>Inventory</h2>
+            <h2>{{ 'Inventory' | t }}</h2>
             <p class="muted">
-              Stock is shown for the selected branch. You can adjust quantities only.
+              {{ 'Stock is shown for the selected branch. You can adjust quantities only.' | t }}
             </p>
           </div>
           <button
@@ -671,23 +684,23 @@
             [disabled]="!selectedBranchId()"
             (click)="openCreateInventory()"
           >
-            Add stock item
+            {{ 'Add stock item' | t }}
           </button>
         </div>
         @if (branchLoading()) {
-          <div class="empty">Loading branch inventory…</div>
+          <div class="empty">{{ 'Loading branch inventory…' | t }}</div>
         } @else if (!inventory().length) {
-          <div class="empty">No inventory entries for this branch.</div>
+          <div class="empty">{{ 'No inventory entries for this branch.' | t }}</div>
         } @else {
           <div class="table-wrap">
             <table>
               <thead>
                 <tr>
-                  <th>Product</th>
+                  <th>{{ 'Product' | t }}</th>
                   <th>SKU</th>
-                  <th>Quantity</th>
-                  <th>Last updated</th>
-                  <th>Actions</th>
+                  <th>{{ 'Quantity' | t }}</th>
+                  <th>{{ 'Last updated' | t }}</th>
+                  <th>{{ 'Actions' | t }}</th>
                 </tr>
               </thead>
               <tbody>
@@ -728,7 +741,7 @@
                         [disabled]="actionBusy()"
                         (click)="saveInventoryQuantity(entry)"
                       >
-                        Save quantity
+                        {{ 'Save quantity' | t }}
                       </button>
                       <button
                         hlmBtn
@@ -737,7 +750,7 @@
                         type="button"
                         (click)="requestDelete({ type: 'inventory', id: entry.id })"
                       >
-                        Remove
+                        {{ 'Remove' | t }}
                       </button>
                     </td>
                   </tr>
@@ -748,10 +761,10 @@
         }
         @if (showInventoryForm()) {
           <form class="editor compact-editor" (submit)="saveInventory($event)">
-            <h3>Add inventory entry</h3>
+            <h3>{{ 'Add inventory entry' | t }}</h3>
             <div class="form-grid">
               <label>
-                Product
+                {{ 'Product' | t }}
                 <select
                   required
                   [value]="inventoryProductId()"
@@ -761,7 +774,7 @@
                     fieldError('productId') ? 'inventory-product-error' : null
                   "
                 >
-                  <option value="">Choose product</option>
+                  <option value="">{{ 'Choose product' | t }}</option>
                   @for (product of availableProducts(); track product.id) {
                     <option [value]="product.id">{{ product.name }} · {{ product.sku }}</option>
                   }
@@ -773,7 +786,7 @@
                 }
               </label>
               <label
-                >Starting quantity<input
+                >{{ 'Starting quantity' | t }}<input
                   required
                   type="number"
                   min="0"
@@ -794,9 +807,9 @@
             </div>
             <div class="actions">
               <button hlmBtn variant="outline" type="button" (click)="showInventoryForm.set(false)">
-                Cancel
+                {{ 'Cancel' | t }}
               </button>
-              <button hlmBtn type="submit" [disabled]="actionBusy()">Create entry</button>
+              <button hlmBtn type="submit" [disabled]="actionBusy()">{{ 'Create entry' | t }}</button>
             </div>
           </form>
         }
@@ -807,17 +820,17 @@
       <section class="panel">
         <div class="panel-heading">
           <div>
-            <h2>Employees</h2>
-            <p class="muted">Only roles allowed for your account are available.</p>
+            <h2>{{ 'Employees' | t }}</h2>
+            <p class="muted">{{ 'Only roles allowed for your account are available.' | t }}</p>
           </div>
-          <button hlmBtn type="button" (click)="openCreateEmployee()">Add employee</button>
+          <button hlmBtn type="button" (click)="openCreateEmployee()">{{ 'Add employee' | t }}</button>
         </div>
         @if (showEmployeeForm()) {
           <form class="editor" (submit)="saveEmployee($event)">
-            <h3>{{ employeeEditing() ? 'Edit employee' : 'New employee' }}</h3>
+            <h3>{{ (employeeEditing() ? 'Edit employee' : 'New employee') | t }}</h3>
             <div class="form-grid">
               <label
-                >Full name<input
+                >{{ 'Full name' | t }}<input
                   required
                   [value]="employeeDraft().fullName"
                   (input)="updateEmployeeField('fullName', $any($event.target).value)"
@@ -826,12 +839,12 @@
                 />
                 @if (fieldError('fullName')) {
                   <small id="employee-name-error" class="field-error">{{
-                    fieldError('fullName')
+                    fieldError('fullName') | t
                   }}</small>
                 }
               </label>
               <label
-                >Email<input
+                >{{ 'Email' | t }}<input
                   required
                   type="email"
                   [value]="employeeDraft().email"
@@ -841,12 +854,12 @@
                 />
                 @if (fieldError('email')) {
                   <small id="employee-email-error" class="field-error">{{
-                    fieldError('email')
+                    fieldError('email') | t
                   }}</small>
                 }
               </label>
               <label
-                >Phone<input
+                >{{ 'Phone' | t }}<input
                   [value]="employeeDraft().phone"
                   (input)="updateEmployeeField('phone', $any($event.target).value)"
                   [attr.aria-invalid]="!!fieldError('phone')"
@@ -854,12 +867,12 @@
                 />
                 @if (fieldError('phone')) {
                   <small id="employee-phone-error" class="field-error">{{
-                    fieldError('phone')
+                    fieldError('phone') | t
                   }}</small>
                 }
               </label>
               <label>
-                Role
+                {{ 'Role' | t }}
                 <select
                   [value]="employeeDraft().role"
                   (change)="updateEmployeeField('role', $any($event.target).value)"
@@ -872,7 +885,7 @@
                     track role
                   ) {
                     <option [value]="role">
-                      {{ role.replace('ROLE_', '').replace('_', ' ') }}
+                      {{ role.replace('ROLE_', '').replace('_', ' ') | t }}
                     </option>
                   }
                 </select>
@@ -884,7 +897,7 @@
               </label>
               @if (employeeDraft().role !== 'ROLE_STORE_MANAGER' && !isBranchManager()) {
                 <label>
-                  Branch
+                  {{ 'Branch' | t }}
                   <select
                     required
                     [value]="employeeDraft().branchId || selectedBranchId() || ''"
@@ -895,7 +908,7 @@
                       fieldError('branchId') ? 'employee-branch-error' : null
                     "
                   >
-                    <option value="">Choose branch</option>
+                    <option value="">{{ 'Choose branch' | t }}</option>
                     @for (branch of branches(); track branch.id) {
                       <option [value]="branch.id">{{ branch.name }}</option>
                     }
@@ -908,10 +921,10 @@
                 </label>
               }
               @if (isBranchManager()) {
-                <p class="muted">Branch: {{ branches()[0]?.name || 'Assigned branch' }}</p>
+                <p class="muted">{{ 'Branch:' | t }} {{ branches()[0]?.name || ('Assigned branch' | t) }}</p>
               }
               <label>
-                {{ employeeEditing() ? 'New password (optional)' : 'Password' }}
+                {{ (employeeEditing() ? 'New password (optional)' : 'Password') | t }}
                 <input
                   [required]="!employeeEditing()"
                   type="password"
@@ -933,25 +946,25 @@
             </div>
             <div class="actions">
               <button hlmBtn variant="outline" type="button" (click)="showEmployeeForm.set(false)">
-                Cancel
+                {{ 'Cancel' | t }}
               </button>
-              <button hlmBtn type="submit" [disabled]="actionBusy()">Save employee</button>
+              <button hlmBtn type="submit" [disabled]="actionBusy()">{{ 'Save employee' | t }}</button>
             </div>
           </form>
         }
         @if (!employees().length) {
-          <div class="empty">No employees found.</div>
+          <div class="empty">{{ 'No employees found.' | t }}</div>
         } @else {
           <div class="table-wrap">
             <table>
               <thead>
                 <tr>
-                  <th>Name</th>
-                  <th>Email</th>
-                  <th>Role</th>
-                  <th>Branch</th>
-                  <th>Status</th>
-                  <th>Actions</th>
+                  <th>{{ 'Name' | t }}</th>
+                  <th>{{ 'Email' | t }}</th>
+                  <th>{{ 'Role' | t }}</th>
+                  <th>{{ 'Branch' | t }}</th>
+                  <th>{{ 'Status' | t }}</th>
+                  <th>{{ 'Actions' | t }}</th>
                 </tr>
               </thead>
               <tbody>
@@ -959,9 +972,9 @@
                   <tr>
                     <td>{{ employee.fullName }}</td>
                     <td>{{ employee.email }}</td>
-                    <td>{{ employee.role.replace('ROLE_', '').replace('_', ' ') }}</td>
+                    <td>{{ employee.role.replace('ROLE_', '').replace('_', ' ') | t }}</td>
                     <td>{{ branchName(employee.branchId) }}</td>
-                    <td>{{ employee.status || 'ACTIVE' }}</td>
+                    <td>{{ (employee.status || 'ACTIVE') | t }}</td>
                     <td class="row-actions">
                       @if (canEditEmployee(employee)) {
                         <button
@@ -971,7 +984,7 @@
                           type="button"
                           (click)="editEmployee(employee)"
                         >
-                          Edit
+                          {{ 'Edit' | t }}
                         </button>
                         <button
                           hlmBtn
@@ -981,7 +994,7 @@
                           (click)="toggleEmployeeStatus(employee)"
                         >
                           {{
-                            (employee.status || 'ACTIVE') === 'ACTIVE' ? 'Deactivate' : 'Activate'
+                            ((employee.status || 'ACTIVE') === 'ACTIVE' ? 'Deactivate' : 'Activate') | t
                           }}
                         </button>
                         @if (!isBranchManager()) {
@@ -992,11 +1005,11 @@
                             type="button"
                             (click)="requestDelete({ type: 'employee', id: employee.id })"
                           >
-                            Delete
+                            {{ 'Delete' | t }}
                           </button>
                         }
                       } @else {
-                        <span class="muted small-text">Not manageable</span>
+                        <span class="muted small-text">{{ 'Not manageable' | t }}</span>
                       }
                     </td>
                   </tr>
@@ -1012,20 +1025,20 @@
       <section class="panel">
         <div class="panel-heading">
           <div>
-            <h2>Store customers</h2>
-            <p class="muted">Customers visible to your assigned store.</p>
+            <h2>{{ 'Store customers' | t }}</h2>
+            <p class="muted">{{ 'Customers visible to your assigned store.' | t }}</p>
           </div>
         </div>
         @if (!customers().length) {
-          <div class="empty">No customers found.</div>
+          <div class="empty">{{ 'No customers found.' | t }}</div>
         } @else {
           <div class="table-wrap">
             <table>
               <thead>
                 <tr>
-                  <th>Name</th>
-                  <th>Phone</th>
-                  <th>Email</th>
+                  <th>{{ 'Name' | t }}</th>
+                  <th>{{ 'Phone' | t }}</th>
+                  <th>{{ 'Email' | t }}</th>
                 </tr>
               </thead>
               <tbody>
@@ -1047,18 +1060,18 @@
       <section class="panel">
         <div class="panel-heading">
           <div>
-            <h2>Orders</h2>
-            <p class="muted">Orders for the selected branch.</p>
+            <h2>{{ 'Orders' | t }}</h2>
+            <p class="muted">{{ 'Orders for the selected branch.' | t }}</p>
           </div>
         </div>
         @if (isBranchManager()) {
           <label class="branch-picker">
-            <span>Filter by cashier</span>
+            <span>{{ 'Filter by cashier' | t }}</span>
             <select
               [value]="cashierFilter()"
               (change)="cashierFilter.set($any($event.target).value)"
             >
-              <option value="all">All cashiers</option>
+              <option value="all">{{ 'All cashiers' | t }}</option>
               @for (cashier of employees(); track cashier.id) {
                 <option [value]="cashier.id">{{ cashier.fullName }}</option>
               }
@@ -1066,21 +1079,21 @@
           </label>
         }
         @if (branchLoading()) {
-          <div class="empty">Loading orders…</div>
+          <div class="empty">{{ 'Loading orders…' | t }}</div>
         } @else if (!filteredOrders().length) {
-          <div class="empty">No orders found.</div>
+          <div class="empty">{{ 'No orders found' | t }}</div>
         } @else {
           <div class="table-wrap">
             <table>
               <thead>
                 <tr>
-                  <th>Order</th>
-                  <th>Date</th>
-                  <th>Customer</th>
-                  <th>Cashier</th>
-                  <th>Payment</th>
-                  <th>Items</th>
-                  <th>Total</th>
+                  <th>{{ 'Order' | t }}</th>
+                  <th>{{ 'Date' | t }}</th>
+                  <th>{{ 'Customer' | t }}</th>
+                  <th>{{ 'Cashier' | t }}</th>
+                  <th>{{ 'Payment' | t }}</th>
+                  <th>{{ 'Items' | t }}</th>
+                  <th>{{ 'Total' | t }}</th>
                 </tr>
               </thead>
               <tbody>
@@ -1088,7 +1101,7 @@
                   <tr>
                     <td>#{{ order.id }}</td>
                     <td>{{ date(order.createdAt) | date: 'medium' }}</td>
-                    <td>{{ order.customer?.fullName || 'Walk-in' }}</td>
+                    <td>{{ order.customer?.fullName || ('Walk-in' | t) }}</td>
                     <td>{{ order.cashier?.fullName || '—' }}</td>
                     <td>{{ order.paymentType || '—' }}</td>
                     <td>{{ order.items.length || 0 }}</td>
@@ -1106,18 +1119,18 @@
       <section class="panel">
         <div class="panel-heading">
           <div>
-            <h2>Refunds</h2>
-            <p class="muted">Refunds for the selected branch.</p>
+            <h2>{{ 'Refunds' | t }}</h2>
+            <p class="muted">{{ 'Refunds for the selected branch.' | t }}</p>
           </div>
         </div>
         @if (isBranchManager()) {
           <label class="branch-picker">
-            <span>Filter by cashier</span>
+            <span>{{ 'Filter by cashier' | t }}</span>
             <select
               [value]="cashierFilter()"
               (change)="cashierFilter.set($any($event.target).value)"
             >
-              <option value="all">All cashiers</option>
+              <option value="all">{{ 'All cashiers' | t }}</option>
               @for (cashier of employees(); track cashier.id) {
                 <option [value]="cashier.id">{{ cashier.fullName }}</option>
               }
@@ -1125,21 +1138,21 @@
           </label>
         }
         @if (branchLoading()) {
-          <div class="empty">Loading refunds…</div>
+          <div class="empty">{{ 'Loading refunds…' | t }}</div>
         } @else if (!filteredRefunds().length) {
-          <div class="empty">No refunds found.</div>
+          <div class="empty">{{ 'No refunds found.' | t }}</div>
         } @else {
           <div class="table-wrap">
             <table>
               <thead>
                 <tr>
-                  <th>Refund</th>
-                  <th>Date</th>
-                  <th>Order</th>
-                  <th>Reason</th>
-                  <th>Cashier</th>
-                  <th>Payment</th>
-                  <th>Amount</th>
+                  <th>{{ 'Refund' | t }}</th>
+                  <th>{{ 'Date' | t }}</th>
+                  <th>{{ 'Order' | t }}</th>
+                  <th>{{ 'Reason' | t }}</th>
+                  <th>{{ 'Cashier' | t }}</th>
+                  <th>{{ 'Payment' | t }}</th>
+                  <th>{{ 'Amount' | t }}</th>
                 </tr>
               </thead>
               <tbody>
@@ -1165,25 +1178,25 @@
       <section class="panel">
         <div class="panel-heading">
           <div>
-            <h2>Shifts & reports</h2>
-            <p class="muted">Shift summaries for the selected branch.</p>
+            <h2>{{ 'Shifts & reports' | t }}</h2>
+            <p class="muted">{{ 'Shift summaries for the selected branch.' | t }}</p>
           </div>
         </div>
         @if (branchLoading()) {
-          <div class="empty">Loading reports…</div>
+          <div class="empty">{{ 'Loading reports…' | t }}</div>
         } @else if (!reports().length) {
-          <div class="empty">No shift reports found.</div>
+          <div class="empty">{{ 'No shift reports found.' | t }}</div>
         } @else {
           @if (isBranchManager()) {
             <section class="subpanel" aria-labelledby="active-shifts-title">
-              <h3 id="active-shifts-title">Active cashier shifts</h3>
+              <h3 id="active-shifts-title">{{ 'Active cashier shifts' | t }}</h3>
               @if (!activeReports().length) {
-                <p class="muted">No active shifts in your branch.</p>
+                <p class="muted">{{ 'No active shifts in your branch.' | t }}</p>
               } @else {
                 <ul>
                   @for (report of activeReports(); track report.id) {
                     <li>
-                      {{ report.cashier?.fullName || 'Cashier' }} · started
+                      {{ report.cashier?.fullName || ('Cashier' | t) }} · {{ 'started' | t }}
                       {{ date(report.shiftStart) | date: 'medium' }}
                     </li>
                   }
@@ -1195,14 +1208,14 @@
             <table>
               <thead>
                 <tr>
-                  <th>Shift</th>
-                  <th>Cashier</th>
-                  <th>Started</th>
-                  <th>Ended</th>
-                  <th>Orders</th>
-                  <th>Sales</th>
-                  <th>Refunds</th>
-                  <th>Net</th>
+                  <th>{{ 'Shift' | t }}</th>
+                  <th>{{ 'Cashier' | t }}</th>
+                  <th>{{ 'Started' | t }}</th>
+                  <th>{{ 'Ended' | t }}</th>
+                  <th>{{ 'Orders' | t }}</th>
+                  <th>{{ 'Sales' | t }}</th>
+                  <th>{{ 'Refunds' | t }}</th>
+                  <th>{{ 'Net' | t }}</th>
                 </tr>
               </thead>
               <tbody>
@@ -1213,7 +1226,7 @@
                     <td>{{ date(report.shiftStart) | date: 'medium' }}</td>
                     <td>
                       {{
-                        report.shiftEnd ? (date(report.shiftEnd) | date: 'medium') : 'In progress'
+                        (report.shiftEnd ? (date(report.shiftEnd) | date: 'medium') : ('In progress' | t))
                       }}
                     </td>
                     <td>{{ report.totalOrders ?? '—' }}</td>
@@ -1238,10 +1251,10 @@
         aria-modal="true"
         aria-labelledby="delete-title"
       >
-        <h2 id="delete-title">Delete this item?</h2>
-        <p>This action cannot be undone.</p>
+        <h2 id="delete-title">{{ 'Delete this item?' | t }}</h2>
+        <p>{{ 'This action cannot be undone.' | t }}</p>
         <div class="actions">
-          <button hlmBtn variant="outline" type="button" (click)="cancelDelete()">Cancel</button>
+          <button hlmBtn variant="outline" type="button" (click)="cancelDelete()">{{ 'Cancel' | t }}</button>
           <button
             hlmBtn
             variant="destructive"
@@ -1249,7 +1262,7 @@
             [disabled]="actionBusy()"
             (click)="confirmDelete()"
           >
-            {{ actionBusy() ? 'Deleting…' : 'Delete' }}
+            {{ (actionBusy() ? 'Deleting…' : 'Delete') | t }}
           </button>
         </div>
       </section>

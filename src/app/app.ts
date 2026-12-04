@@ -7,6 +7,8 @@ import { HlmDropdownMenuItem } from '@spartan-ng/helm/dropdown-menu/src/lib/hlm-
 import { HlmDropdownMenuLabel } from '@spartan-ng/helm/dropdown-menu/src/lib/hlm-dropdown-menu-label';
 import { HlmDropdownMenuSeparator } from '@spartan-ng/helm/dropdown-menu/src/lib/hlm-dropdown-menu-separator';
 import { HlmDropdownMenuTrigger } from '@spartan-ng/helm/dropdown-menu/src/lib/hlm-dropdown-menu-trigger';
+import { LanguageService, AppLanguage } from './core/language.service';
+import { TranslatePipe } from './core/translate.pipe';
 
 @Component({
   selector: 'app-root',
@@ -20,12 +22,14 @@ import { HlmDropdownMenuTrigger } from '@spartan-ng/helm/dropdown-menu/src/lib/h
     HlmDropdownMenuLabel,
     HlmDropdownMenuSeparator,
     HlmDropdownMenuTrigger,
+    TranslatePipe,
   ],
   templateUrl: './app.html',
   styleUrl: './app.css',
 })
 export class App {
   auth = inject(AuthService);
+  readonly language = inject(LanguageService);
   canViewBranchOrders = this.auth.canViewBranchOrders;
   canViewShiftSummary = this.auth.canViewShiftSummary;
   canRefund = this.auth.canRefund;
@@ -38,4 +42,8 @@ export class App {
       (this.auth.role() === 'BRANCH_MANAGER' && this.auth.user()?.branchId != null),
   );
   protected readonly title = signal('POSSystem-frontend');
+
+  setLanguage(language: AppLanguage): void {
+    this.language.setLanguage(language);
+  }
 }

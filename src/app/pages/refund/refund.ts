@@ -1,5 +1,6 @@
 import { CurrencyPipe, DatePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
+import { TranslatePipe } from '../../core/translate.pipe';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
@@ -16,7 +17,7 @@ import { apiValidationErrors } from '../../core/api-validation';
 
 @Component({
   selector: 'app-refund',
-  imports: [CurrencyPipe, DatePipe, HlmButton],
+  imports: [CurrencyPipe, DatePipe, HlmButton, TranslatePipe],
   templateUrl: './refund.html',
   styleUrl: './refund.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
