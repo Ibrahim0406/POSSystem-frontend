@@ -258,7 +258,6 @@ export class ShiftSummary {
           if (scope !== this.auth.scopeKey()) return;
           this.report.set(endedReport);
           this.canStartShift.set(true);
-          this.load();
         },
         error: (error: unknown) => {
           if (scope !== this.auth.scopeKey()) return;
@@ -277,6 +276,11 @@ export class ShiftSummary {
 
   startShift() {
     if (!this.canStartShift() || this.starting() || this.loading()) return;
+
+    if (this.report()?.shiftEnd) {
+      this.actionError.set('You cannot start a new shift after ending a shift.');
+      return;
+    }
 
     this.actionError.set('');
     this.starting.set(true);

@@ -198,6 +198,8 @@ const BOSNIAN: Record<string, string> = {
   'No support reports found.': 'Nisu pronađene prijave podršci.',
   'Starting shift…': 'Pokretanje smjene…',
   'Start shift': 'Započni smjenu',
+  'You cannot start a new shift after ending a shift.':
+    'Nije moguće započeti novu smjenu nakon završetka smjene.',
   'No active shift': 'Nema aktivne smjene',
   'Find an item and add it to the cart': 'Pronađite artikal i dodajte ga u korpu',
   'Search products...': 'Pretraži proizvode...',
