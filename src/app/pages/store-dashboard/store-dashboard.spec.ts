@@ -319,8 +319,14 @@ describe('StoreDashboard', () => {
       getBranches: vi.fn(),
       getProducts: vi.fn(() =>
         of([
-          { id: 1, name: 'Assigned product', sku: 'A', storeId: 2 },
-          { id: 2, name: 'Not assigned product', sku: 'B', storeId: 2 },
+          { id: 1, name: 'Assigned product', sku: 'A', categoryId: 5, storeId: 2 },
+          { id: 2, name: 'Not assigned product', sku: 'B', categoryId: 6, storeId: 2 },
+        ]),
+      ),
+      getCategories: vi.fn(() =>
+        of([
+          { id: 5, name: 'Drinks', storeId: 2 },
+          { id: 6, name: 'Snacks', storeId: 2 },
         ]),
       ),
       getBranchEmployees: vi.fn(() =>
@@ -362,6 +368,7 @@ describe('StoreDashboard', () => {
     expect(api.getBranch).toHaveBeenCalledWith(7);
     expect(api.getBranchEmployees).toHaveBeenCalledWith(7, 'ROLE_BRANCH_CASHIER');
     expect(api.getProducts).toHaveBeenCalledWith(2);
+    expect(api.getCategories).toHaveBeenCalledWith(2);
     expect(api.getInventory).toHaveBeenCalledWith(7);
     expect(api.getStoreForEmployee).not.toHaveBeenCalled();
     expect(api.getBranches).not.toHaveBeenCalled();
@@ -370,6 +377,24 @@ describe('StoreDashboard', () => {
     expect(dashboard.products().map((product) => product.id)).toEqual([1]);
     expect(dashboard.canManageBranches()).toBe(false);
     expect(dashboard.canManageInventory()).toBe(true);
+    expect(dashboard.canViewCatalog()).toBe(true);
+    expect(dashboard.canManageCatalog()).toBe(false);
+    expect(dashboard.availableCategories().map((category) => category.name)).toEqual(['Drinks']);
+
+    dashboard.selectSection('catalog');
+    fixture.detectChanges();
+    const workspaceText = (fixture.nativeElement as HTMLElement).textContent ?? '';
+    expect(workspaceText).toContain('Assigned product');
+    expect(workspaceText).toContain('Drinks');
+    expect(workspaceText).not.toContain('Not assigned product');
+    expect(workspaceText).not.toContain('Snacks');
+    expect(workspaceText).not.toContain('Add product');
+    expect(workspaceText).not.toContain('Add category');
+    expect(
+      Array.from((fixture.nativeElement as HTMLElement).querySelectorAll('button')).some(
+        (button) => ['Edit', 'Delete'].includes(button.textContent?.trim() ?? ''),
+      ),
+    ).toBe(false);
 
     dashboard.employeeDraft.set({
       fullName: 'New user',
@@ -433,6 +458,7 @@ describe('StoreDashboard', () => {
           storeId: 2,
         }),
       getProducts: () => of([{ id: 1, name: 'Product', sku: 'A', storeId: 2 }]),
+      getCategories: () => of([]),
       getBranchEmployees: () =>
         of([
           {

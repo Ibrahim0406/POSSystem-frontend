@@ -151,17 +151,26 @@ export class StoreDashboard {
   readonly isStoreManager = computed(() => this.role() === 'STORE_MANAGER');
   readonly isBranchManager = computed(() => this.role() === 'BRANCH_MANAGER');
   readonly canManageCatalog = computed(() => this.isStoreAdmin() || this.isStoreManager());
+  readonly canViewCatalog = computed(() => this.canManageCatalog() || this.isBranchManager());
   readonly canCreateBranch = computed(() => this.canManageCatalog());
   readonly canManageBranches = computed(() => this.canManageCatalog());
   readonly canManageInventory = computed(() => this.canManageCatalog() || this.isBranchManager());
   readonly canManageEmployees = computed(() => this.canManageCatalog() || this.isBranchManager());
   readonly canViewCustomers = computed(() => this.isStoreManager() || this.isStoreAdmin());
-  readonly availableCategories = computed(() =>
-    this.categories().filter(
+  readonly availableCategories = computed(() => {
+    const categories = this.categories().filter(
       (category): category is StoreCategory & { id: number } =>
         typeof category.id === 'number' && Number.isInteger(category.id) && category.id > 0,
-    ),
-  );
+    );
+    if (!this.isBranchManager()) return categories;
+
+    const branchCategoryIds = new Set(
+      this.availableProducts()
+        .map((product) => product.categoryId)
+        .filter((id): id is number => typeof id === 'number'),
+    );
+    return categories.filter((category) => branchCategoryIds.has(category.id));
+  });
   readonly activeReports = computed(() => this.reports().filter((report) => !report.shiftEnd));
   readonly filteredOrders = computed(() => {
     const cashierId = Number(this.cashierFilter());
@@ -840,10 +849,17 @@ export class StoreDashboard {
         this.selectedBranchId.set(branch.id);
         return forkJoin({
           products: this.api.getProducts(branch.storeId),
+          categories: this.api.getCategories(branch.storeId),
           employees: this.api.getBranchEmployees(branch.id, 'ROLE_BRANCH_CASHIER'),
         }).pipe(
           switchMap((result) => {
             if (scope !== this.auth.scopeKey()) return EMPTY;
+            if (result.categories.some((category) => category.storeId !== branch.storeId)) {
+              this.rejectScopeMismatch(
+                'The category list contains data outside your assigned branch store.',
+              );
+              return EMPTY;
+            }
             if (
               result.employees.some(
                 (employee) =>
@@ -856,6 +872,7 @@ export class StoreDashboard {
               return EMPTY;
             }
             this.employees.set(result.employees);
+            this.categories.set(result.categories);
             this.branchCatalogProducts = result.products.filter(
               (product) => product.storeId === branch.storeId,
             );
