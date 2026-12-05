@@ -368,7 +368,7 @@ describe('StoreDashboard', () => {
     expect(api.getBranch).toHaveBeenCalledWith(7);
     expect(api.getBranchEmployees).toHaveBeenCalledWith(7, 'ROLE_BRANCH_CASHIER');
     expect(api.getProducts).toHaveBeenCalledWith(2);
-    expect(api.getCategories).toHaveBeenCalledWith(2);
+    expect(api.getCategories).not.toHaveBeenCalled();
     expect(api.getInventory).toHaveBeenCalledWith(7);
     expect(api.getStoreForEmployee).not.toHaveBeenCalled();
     expect(api.getBranches).not.toHaveBeenCalled();
@@ -379,14 +379,15 @@ describe('StoreDashboard', () => {
     expect(dashboard.canManageInventory()).toBe(true);
     expect(dashboard.canViewCatalog()).toBe(true);
     expect(dashboard.canManageCatalog()).toBe(false);
-    expect(dashboard.availableCategories().map((category) => category.name)).toEqual(['Drinks']);
+    expect(dashboard.availableCategories()).toEqual([]);
 
     dashboard.selectSection('catalog');
     fixture.detectChanges();
     const workspaceText = (fixture.nativeElement as HTMLElement).textContent ?? '';
     expect(workspaceText).toContain('Assigned product');
-    expect(workspaceText).toContain('Drinks');
     expect(workspaceText).not.toContain('Not assigned product');
+    expect(workspaceText).not.toContain('Categories');
+    expect(workspaceText).not.toContain('Drinks');
     expect(workspaceText).not.toContain('Snacks');
     expect(workspaceText).not.toContain('Add product');
     expect(workspaceText).not.toContain('Add category');

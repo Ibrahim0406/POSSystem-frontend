@@ -333,8 +333,7 @@ const BOSNIAN: Record<string, string> = {
   Hours: 'Radno vrijeme',
   'Catalog data is scoped to the current store.':
     'Podaci kataloga ograničeni su na trenutnu prodavnicu.',
-  'Products and categories available to this branch.':
-    'Proizvodi i kategorije dostupni u ovoj poslovnici.',
+  'Products available to this branch.': 'Proizvodi dostupni u ovoj poslovnici.',
   'Add product': 'Dodaj proizvod',
   Categories: 'Kategorije',
   'Add category': 'Dodaj kategoriju',

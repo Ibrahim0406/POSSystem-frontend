@@ -82,7 +82,7 @@
         [class.active]="section() === 'catalog'"
         (click)="selectSection('catalog')"
       >
-        {{ 'Products & categories' | t }}
+        {{ (isBranchManager() ? 'Products' : 'Products & categories') | t }}
       </button>
     }
     @if (canManageInventory()) {
@@ -375,11 +375,11 @@
       <section class="panel">
         <div class="panel-heading">
           <div>
-            <h2>{{ 'Products & categories' | t }}</h2>
+            <h2>{{ (isBranchManager() ? 'Products' : 'Products & categories') | t }}</h2>
             <p class="muted">
               {{
                 (isBranchManager()
-                  ? 'Products and categories available to this branch.'
+                  ? 'Products available to this branch.'
                   : 'Catalog data is scoped to the current store.'
                 ) | t
               }}
@@ -392,8 +392,9 @@
           }
         </div>
 
-        <div class="catalog-grid">
-          <section class="subpanel">
+        @if (canManageCatalog()) {
+          <div class="catalog-grid">
+            <section class="subpanel">
             <div class="panel-heading compact">
               <h3>{{ 'Categories' | t }}</h3>
               @if (canManageCatalog()) {
@@ -467,8 +468,9 @@
                 }
               </ul>
             }
-          </section>
-        </div>
+            </section>
+          </div>
+        }
 
         @if (showProductForm() && canManageCatalog()) {
           <form class="editor" (submit)="saveProduct($event)">
@@ -638,7 +640,9 @@
                 <tr>
                   <th>{{ 'Product' | t }}</th>
                   <th>SKU</th>
-                  <th>{{ 'Category' | t }}</th>
+                  @if (canManageCatalog()) {
+                    <th>{{ 'Category' | t }}</th>
+                  }
                   <th>{{ 'Price' | t }}</th>
                   @if (canManageCatalog()) {
                     <th>{{ 'Actions' | t }}</th>
@@ -653,14 +657,16 @@
                       ><span class="cell-subtitle">{{ product.brand || '' }}</span>
                     </td>
                     <td>{{ product.sku }}</td>
-                    <td>
-                      {{
-                        product.category?.name ||
-                          availableCategories().find((category) => category.id === product.categoryId)
-                            ?.name ||
-                          '—'
-                      }}
-                    </td>
+                    @if (canManageCatalog()) {
+                      <td>
+                        {{
+                          product.category?.name ||
+                            availableCategories().find((category) => category.id === product.categoryId)
+                              ?.name ||
+                            '—'
+                        }}
+                      </td>
+                    }
                     <td>{{ product.sellingPrice | currency: 'BAM' }}</td>
                     @if (canManageCatalog()) {
                       <td class="row-actions">
