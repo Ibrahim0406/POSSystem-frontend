@@ -102,9 +102,10 @@ describe('ShiftSummary', () => {
     };
     const endedReport = { ...activeReport, shiftEnd: '2026-11-25T18:00:00Z' };
     const api = {
-      getCurrent: vi.fn().mockReturnValueOnce(of(activeReport)).mockReturnValueOnce(of(endedReport)),
+      getCurrent: vi.fn(() => of(activeReport)),
       getByCashier: vi.fn(() => of([activeReport])),
       endCurrent: vi.fn(() => of(endedReport)),
+      start: vi.fn(() => of(activeReport)),
       getCurrentBranchActive: vi.fn(() => of([])),
     };
     vi.spyOn(window, 'confirm').mockReturnValue(true);
@@ -128,10 +129,25 @@ describe('ShiftSummary', () => {
     fixture.detectChanges();
     await fixture.whenStable();
     fixture.componentInstance.endShift();
+    fixture.detectChanges();
 
     expect(api.endCurrent).toHaveBeenCalledOnce();
-    expect(api.getCurrent).toHaveBeenCalledTimes(2);
+    expect(api.getCurrent).toHaveBeenCalledOnce();
     expect(fixture.componentInstance.report()?.shiftEnd).toBe(endedReport.shiftEnd);
     expect(fixture.componentInstance.shiftStatus()).toBe('Shift completed');
+    expect(fixture.componentInstance.canStartShift()).toBe(true);
+    expect(
+      Array.from((fixture.nativeElement as HTMLElement).querySelectorAll('button')).some(
+        (button) => button.textContent?.includes('Start shift'),
+      ),
+    ).toBe(true);
+
+    fixture.componentInstance.startShift();
+    fixture.detectChanges();
+
+    expect(api.start).not.toHaveBeenCalled();
+    expect(fixture.componentInstance.actionError()).toBe(
+      'You cannot start a new shift after ending a shift.',
+    );
   });
 });

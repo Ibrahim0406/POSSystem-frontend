@@ -74,7 +74,7 @@
         {{ 'Branches' | t }}
       </button>
     }
-    @if (canManageCatalog()) {
+    @if (canViewCatalog()) {
       <button
         hlmBtn
         variant="ghost"
@@ -82,7 +82,7 @@
         [class.active]="section() === 'catalog'"
         (click)="selectSection('catalog')"
       >
-        {{ 'Products & categories' | t }}
+        {{ (isBranchManager() ? 'Products' : 'Products & categories') | t }}
       </button>
     }
     @if (canManageInventory()) {
@@ -371,25 +371,39 @@
       </section>
     }
 
-    @if (section() === 'catalog' && canManageCatalog()) {
+    @if (section() === 'catalog' && canViewCatalog()) {
       <section class="panel">
         <div class="panel-heading">
           <div>
-            <h2>{{ 'Products & categories' | t }}</h2>
-            <p class="muted">{{ 'Catalog data is scoped to the current store.' | t }}</p>
+            <h2>{{ (isBranchManager() ? 'Products' : 'Products & categories') | t }}</h2>
+            <p class="muted">
+              {{
+                (isBranchManager()
+                  ? 'Products available to this branch.'
+                  : 'Catalog data is scoped to the current store.'
+                ) | t
+              }}
+            </p>
           </div>
-          <button hlmBtn type="button" (click)="openCreateProduct()">{{ 'Add product' | t }}</button>
+          @if (canManageCatalog()) {
+            <button hlmBtn type="button" (click)="openCreateProduct()">
+              {{ 'Add product' | t }}
+            </button>
+          }
         </div>
 
-        <div class="catalog-grid">
-          <section class="subpanel">
+        @if (canManageCatalog()) {
+          <div class="catalog-grid">
+            <section class="subpanel">
             <div class="panel-heading compact">
               <h3>{{ 'Categories' | t }}</h3>
-              <button hlmBtn variant="outline" type="button" (click)="openCreateCategory()">
-                {{ 'Add category' | t }}
-              </button>
+              @if (canManageCatalog()) {
+                <button hlmBtn variant="outline" type="button" (click)="openCreateCategory()">
+                  {{ 'Add category' | t }}
+                </button>
+              }
             </div>
-            @if (showCategoryForm()) {
+            @if (showCategoryForm() && canManageCatalog()) {
               <form class="inline-editor" (submit)="saveCategory($event)">
                 <label>
                   {{ 'Category name' | t }}
@@ -419,14 +433,14 @@
                 </div>
               </form>
             }
-            @if (!categories().length) {
+            @if (!availableCategories().length) {
               <p class="muted">{{ 'No categories found.' | t }}</p>
             } @else {
               <ul class="simple-list">
-                @for (category of categories(); track $index) {
+                @for (category of availableCategories(); track $index) {
                   <li>
                     <span>{{ category.name }}</span>
-                    @if (category.id) {
+                    @if (canManageCatalog() && category.id) {
                       <span class="row-actions">
                         <button
                           hlmBtn
@@ -447,17 +461,18 @@
                           {{ 'Delete' | t }}
                         </button>
                       </span>
-                    } @else {
+                    } @else if (!category.id) {
                       <span class="muted small-text">{{ 'ID unavailable' | t }}</span>
                     }
                   </li>
                 }
               </ul>
             }
-          </section>
-        </div>
+            </section>
+          </div>
+        }
 
-        @if (showProductForm()) {
+        @if (showProductForm() && canManageCatalog()) {
           <form class="editor" (submit)="saveProduct($event)">
             <h3>{{ (productEditingId() ? 'Edit product' : 'New product') | t }}</h3>
             <div class="form-grid">
@@ -625,9 +640,13 @@
                 <tr>
                   <th>{{ 'Product' | t }}</th>
                   <th>SKU</th>
-                  <th>{{ 'Category' | t }}</th>
+                  @if (canManageCatalog()) {
+                    <th>{{ 'Category' | t }}</th>
+                  }
                   <th>{{ 'Price' | t }}</th>
-                  <th>{{ 'Actions' | t }}</th>
+                  @if (canManageCatalog()) {
+                    <th>{{ 'Actions' | t }}</th>
+                  }
                 </tr>
               </thead>
               <tbody>
@@ -638,28 +657,39 @@
                       ><span class="cell-subtitle">{{ product.brand || '' }}</span>
                     </td>
                     <td>{{ product.sku }}</td>
-                    <td>{{ product.category?.name || '—' }}</td>
+                    @if (canManageCatalog()) {
+                      <td>
+                        {{
+                          product.category?.name ||
+                            availableCategories().find((category) => category.id === product.categoryId)
+                              ?.name ||
+                            '—'
+                        }}
+                      </td>
+                    }
                     <td>{{ product.sellingPrice | currency: 'BAM' }}</td>
-                    <td class="row-actions">
-                      <button
-                        hlmBtn
-                        variant="outline"
-                        size="sm"
-                        type="button"
-                        (click)="editProduct(product)"
-                      >
-                        {{ 'Edit' | t }}
-                      </button>
-                      <button
-                        hlmBtn
-                        variant="destructive"
-                        size="sm"
-                        type="button"
-                        (click)="requestDelete({ type: 'product', id: product.id })"
-                      >
-                        {{ 'Delete' | t }}
-                      </button>
-                    </td>
+                    @if (canManageCatalog()) {
+                      <td class="row-actions">
+                        <button
+                          hlmBtn
+                          variant="outline"
+                          size="sm"
+                          type="button"
+                          (click)="editProduct(product)"
+                        >
+                          {{ 'Edit' | t }}
+                        </button>
+                        <button
+                          hlmBtn
+                          variant="destructive"
+                          size="sm"
+                          type="button"
+                          (click)="requestDelete({ type: 'product', id: product.id })"
+                        >
+                          {{ 'Delete' | t }}
+                        </button>
+                      </td>
+                    }
                   </tr>
                 }
               </tbody>

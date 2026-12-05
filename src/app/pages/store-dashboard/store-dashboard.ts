@@ -151,6 +151,7 @@ export class StoreDashboard {
   readonly isStoreManager = computed(() => this.role() === 'STORE_MANAGER');
   readonly isBranchManager = computed(() => this.role() === 'BRANCH_MANAGER');
   readonly canManageCatalog = computed(() => this.isStoreAdmin() || this.isStoreManager());
+  readonly canViewCatalog = computed(() => this.canManageCatalog() || this.isBranchManager());
   readonly canCreateBranch = computed(() => this.canManageCatalog());
   readonly canManageBranches = computed(() => this.canManageCatalog());
   readonly canManageInventory = computed(() => this.canManageCatalog() || this.isBranchManager());
