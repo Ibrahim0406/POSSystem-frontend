@@ -25,6 +25,11 @@ describe('LanguageService', () => {
     language.setLanguage('bs');
 
     expect(language.translate('Admin console')).toBe('Administratorska konzola');
+    expect(language.translate('Dashboard')).toBe('Kontrolna tabla');
+    expect(language.translate('Stores')).toBe('Prodavnice');
+    expect(language.translate('Support reports')).toBe('Prijave podršci');
+    expect(language.translate('Audit log')).toBe('Evidencija aktivnosti');
+    expect(language.translate('System settings')).toBe('Postavke sistema');
     expect(document.documentElement.lang).toBe('bs');
     expect(localStorage.getItem('pos-language')).toBe('bs');
   });
@@ -38,6 +43,11 @@ describe('LanguageService', () => {
 
     expect(language.language()).toBe('en');
     expect(language.translate('Administratorska konzola')).toBe('Admin console');
+    expect(language.translate('Kontrolna tabla')).toBe('Dashboard');
+    expect(language.translate('Prodavnice')).toBe('Stores');
+    expect(language.translate('Prijave podršci')).toBe('Support reports');
+    expect(language.translate('Evidencija aktivnosti')).toBe('Audit log');
+    expect(language.translate('Postavke sistema')).toBe('System settings');
     expect(localStorage.getItem('pos-language')).toBe('en');
   });
 });
