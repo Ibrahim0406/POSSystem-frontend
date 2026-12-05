@@ -500,9 +500,9 @@ const BOSNIAN: Record<string, string> = {
   'Refund processed': 'Povrat obrađen',
   'Shift end': 'Završetak smjene',
   'POS / SHIFTS': 'POS / SMJENE',
-  'Prodavnica čeka odobrenje': 'Store pending approval',
-  'Vaša prodavnica je zaprimljena i čeka odobrenje administratora platforme. POS funkcije će biti dostupne nakon odobrenja.':
-    'Your store has been received and is awaiting platform administrator approval. POS features will be available after approval.',
+  'Store pending approval': 'Prodavnica čeka odobrenje',
+  'Your store has been received and is awaiting platform administrator approval. POS features will be available after approval.':
+    'Vaša prodavnica je zaprimljena i čeka odobrenje administratora platforme. POS funkcije će biti dostupne nakon odobrenja.',
   'Prodavnica je suspendovana': 'Store suspended',
   'POS funkcije trenutno nisu dostupne za ovu prodavnicu. Obratite se administratoru platforme za dodatne informacije.':
     'POS features are currently unavailable for this store. Contact the platform administrator for more information.',

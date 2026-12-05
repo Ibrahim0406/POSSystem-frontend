@@ -8,10 +8,10 @@ import { TranslatePipe } from '../../core/translate.pipe';
   template: `
     <main class="status-page">
       @if (auth.storeStatus() === 'PENDING') {
-        <h1>{{ 'Prodavnica čeka odobrenje' | t }}</h1>
+        <h1>{{ 'Store pending approval' | t }}</h1>
         <p>
           {{
-            'Vaša prodavnica je zaprimljena i čeka odobrenje administratora platforme. POS funkcije će biti dostupne nakon odobrenja.'
+            'Your store has been received and is awaiting platform administrator approval. POS features will be available after approval.'
               | t
           }}
         </p>

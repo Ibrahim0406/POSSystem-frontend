@@ -30,6 +30,14 @@ describe('LanguageService', () => {
     expect(language.translate('Support reports')).toBe('Prijave podršci');
     expect(language.translate('Audit log')).toBe('Evidencija aktivnosti');
     expect(language.translate('System settings')).toBe('Postavke sistema');
+    expect(language.translate('Store pending approval')).toBe('Prodavnica čeka odobrenje');
+    expect(
+      language.translate(
+        'Your store has been received and is awaiting platform administrator approval. POS features will be available after approval.',
+      ),
+    ).toBe(
+      'Vaša prodavnica je zaprimljena i čeka odobrenje administratora platforme. POS funkcije će biti dostupne nakon odobrenja.',
+    );
     expect(document.documentElement.lang).toBe('bs');
     expect(localStorage.getItem('pos-language')).toBe('bs');
   });
@@ -48,6 +56,7 @@ describe('LanguageService', () => {
     expect(language.translate('Prijave podršci')).toBe('Support reports');
     expect(language.translate('Evidencija aktivnosti')).toBe('Audit log');
     expect(language.translate('Postavke sistema')).toBe('System settings');
+    expect(language.translate('Prodavnica čeka odobrenje')).toBe('Store pending approval');
     expect(localStorage.getItem('pos-language')).toBe('en');
   });
 });
