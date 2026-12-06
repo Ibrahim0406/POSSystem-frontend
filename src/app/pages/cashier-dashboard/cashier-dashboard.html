@@ -3,15 +3,17 @@
     <div>
       <p class="eyebrow">{{ 'POINT OF SALE' | t }}</p>
       <h1>{{ 'Create new order' | t }}</h1>
-      <p class="subtitle">{{ 'Choose products available in your branch and review the order.' | t }}</p>
+      <p class="subtitle">
+        {{ 'Choose products available in your branch and review the order.' | t }}
+      </p>
     </div>
     <div class="page-actions">
       @if (canCreateCustomers()) {
-        <button class="new-order-button" type="button" (click)="openCustomerForm()">
+        <button hlmBtn type="button" (click)="openCustomerForm()">
           <span aria-hidden="true">＋</span> {{ 'Add customer' | t }}
         </button>
       }
-      <button class="new-order-button" type="button" (click)="startNewOrder()">
+      <button hlmBtn type="button" (click)="startNewOrder()">
         <span aria-hidden="true">＋</span> {{ 'New order' | t }}
       </button>
     </div>
@@ -27,7 +29,14 @@
   <section class="shift-notice panel" aria-live="polite">
     <div>
       <strong>
-        {{ (loadingShift() ? 'Checking shift status…' : shiftActive() ? 'Shift active' : 'No active shift') | t }}
+        {{
+          (loadingShift()
+            ? 'Checking shift status…'
+            : shiftActive()
+              ? 'Shift active'
+              : 'No active shift'
+          ) | t
+        }}
       </strong>
       @if (shiftError()) {
         <p role="alert">{{ shiftError() | t }}</p>
@@ -39,7 +48,9 @@
       }
     </div>
     @if (shiftError()) {
-      <button class="new-order-button" type="button" (click)="loadShift()">{{ 'Refresh shift' | t }}</button>
+      <button class="new-order-button" type="button" (click)="loadShift()">
+        {{ 'Refresh shift' | t }}
+      </button>
     } @else if (canStartShift()) {
       <button
         class="new-order-button"
@@ -71,16 +82,22 @@
           (input)="search.set($any($event.target).value)"
         />
         @if (search()) {
-          <button type="button" [attr.aria-label]="'Clear search' | t" (click)="search.set('')">×</button>
+          <button type="button" [attr.aria-label]="'Clear search' | t" (click)="search.set('')">
+            ×
+          </button>
         }
       </label>
 
       @if (loadingProducts()) {
-        <div class="empty-state"><p>{{ 'Loading products...' | t }}</p></div>
+        <div class="empty-state">
+          <p>{{ 'Loading products...' | t }}</p>
+        </div>
       } @else if (!filteredProducts().length) {
         <div class="empty-state">
           <span aria-hidden="true">⌕</span>
-          <p>{{ (search() ? 'No products match your search.' : 'No products available yet.') | t }}</p>
+          <p>
+            {{ (search() ? 'No products match your search.' : 'No products available yet.') | t }}
+          </p>
         </div>
       } @else {
         <div class="product-list">
@@ -132,7 +149,10 @@
             <h2>
               {{ 'Cart' | t }} <span class="cart-count">{{ itemCount() }}</span>
             </h2>
-            <p>{{ itemCount() }} {{ (itemCount() === 1 ? 'item' : 'items') | t }} {{ 'in this order' | t }}</p>
+            <p>
+              {{ itemCount() }} {{ (itemCount() === 1 ? 'item' : 'items') | t }}
+              {{ 'in this order' | t }}
+            </p>
           </div>
         </div>
         <button
@@ -207,7 +227,8 @@
         </div>
 
         <div class="detail-row">
-          <span>{{ 'Subtotal' | t }}</span><strong>{{ subtotal() | currency: 'EUR' }}</strong>
+          <span>{{ 'Subtotal' | t }}</span
+          ><strong>{{ subtotal() | currency: 'EUR' }}</strong>
         </div>
       </section>
     </section>
@@ -232,7 +253,9 @@
       } @else if (customerError()) {
         <p class="customer-error" role="alert">{{ customerError() | t }}</p>
       } @else if (!customers().length) {
-        <p class="customer-status">{{ 'No customers available. You can continue as a walk-in.' | t }}</p>
+        <p class="customer-status">
+          {{ 'No customers available. You can continue as a walk-in.' | t }}
+        </p>
       }
       <section class="payment-card">
         <div class="section-title">
@@ -279,7 +302,7 @@
         <h2>{{ 'Your recent orders' | t }}</h2>
         <p>{{ 'Only orders created by your cashier account are shown.' | t }}</p>
       </div>
-      <button type="button" class="new-order-button" (click)="loadOrders()">
+      <button hlmBtn type="button" (click)="loadOrders()">
         {{ (loadingOrders() ? 'Refreshing…' : 'Refresh history') | t }}
       </button>
     </div>
@@ -304,8 +327,5 @@
 </section>
 
 @if (showCustomerForm() && canCreateCustomers()) {
-  <app-customer-form
-    (saved)="onCustomerSaved($event)"
-    (closed)="showCustomerForm.set(false)"
-  />
+  <app-customer-form (saved)="onCustomerSaved($event)" (closed)="showCustomerForm.set(false)" />
 }

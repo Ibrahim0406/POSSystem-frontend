@@ -16,6 +16,7 @@ import { apiValidationErrors } from '../../core/api-validation';
 import { toDate } from '../../core/loyalty';
 import { CustomerForm } from '../../shared/customer-form';
 import { TranslatePipe } from '../../core/translate.pipe';
+import { HlmButton } from '@spartan-ng/helm/button';
 
 interface CashierProduct extends Product {
   availableQuantity: number;
@@ -28,7 +29,7 @@ interface CartItem {
 
 @Component({
   selector: 'app-cashier-dashboard',
-  imports: [CurrencyPipe, CustomerForm, TranslatePipe],
+  imports: [CurrencyPipe, CustomerForm, HlmButton, TranslatePipe],
   templateUrl: './cashier-dashboard.html',
   styleUrl: './cashier-dashboard.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
