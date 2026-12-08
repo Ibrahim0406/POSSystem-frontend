@@ -150,4 +150,99 @@ describe('ShiftSummary', () => {
       'You cannot start a new shift after ending a shift.',
     );
   });
+
+  it('lets a Branch Manager start their own first shift', async () => {
+    const activeReport: ShiftReport = {
+      id: 32,
+      shiftStart: '2026-11-25T13:00:00Z',
+      shiftEnd: null,
+      totalSales: 0,
+      totalRefunds: 0,
+      netSales: 0,
+      totalOrders: 0,
+    };
+    const api = {
+      getCurrent: vi.fn(() => throwError(() => new HttpErrorResponse({ status: 404 }))),
+      getByCashier: vi.fn(() => of([])),
+      start: vi.fn(() => of(activeReport)),
+      getCurrentBranchActive: vi.fn(() => of([])),
+    };
+
+    TestBed.configureTestingModule({
+      imports: [ShiftSummary],
+      providers: [
+        {
+          provide: AuthService,
+          useValue: {
+            role: () => 'BRANCH_MANAGER',
+            user: () => ({ id: 6, fullName: 'Branch Manager', branchId: 7 }),
+            scopeKey: () => '6:ROLE_BRANCH_MANAGER:2:7:ACTIVE',
+          },
+        },
+        { provide: ShiftReportService, useValue: api },
+      ],
+    });
+
+    const fixture = TestBed.createComponent(ShiftSummary);
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    expect(fixture.componentInstance.canStartShift()).toBe(true);
+    expect((fixture.nativeElement as HTMLElement).textContent).toContain('Your shift');
+    const startButton = Array.from(
+      (fixture.nativeElement as HTMLElement).querySelectorAll('button'),
+    ).find((button) => button.textContent?.includes('Start shift'));
+    expect(startButton).toBeDefined();
+
+    startButton?.click();
+    expect(api.start).toHaveBeenCalledOnce();
+  });
+
+  it('lets a Branch Manager end their own active shift', async () => {
+    const activeReport: ShiftReport = {
+      id: 33,
+      shiftStart: '2026-11-25T13:00:00Z',
+      shiftEnd: null,
+      totalSales: 0,
+      totalRefunds: 0,
+      netSales: 0,
+      totalOrders: 0,
+    };
+    const endedReport = { ...activeReport, shiftEnd: '2026-11-25T18:00:00Z' };
+    const api = {
+      getCurrent: vi.fn(() => of(activeReport)),
+      getByCashier: vi.fn(() => of([activeReport])),
+      endCurrent: vi.fn(() => of(endedReport)),
+      getCurrentBranchActive: vi.fn(() => of([])),
+    };
+    vi.spyOn(window, 'confirm').mockReturnValue(true);
+
+    TestBed.configureTestingModule({
+      imports: [ShiftSummary],
+      providers: [
+        {
+          provide: AuthService,
+          useValue: {
+            role: () => 'BRANCH_MANAGER',
+            user: () => ({ id: 6, fullName: 'Branch Manager', branchId: 7 }),
+            scopeKey: () => '6:ROLE_BRANCH_MANAGER:2:7:ACTIVE',
+          },
+        },
+        { provide: ShiftReportService, useValue: api },
+      ],
+    });
+
+    const fixture = TestBed.createComponent(ShiftSummary);
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const endButton = Array.from(
+      (fixture.nativeElement as HTMLElement).querySelectorAll('button'),
+    ).find((button) => button.textContent?.includes('End shift'));
+    expect(endButton).toBeDefined();
+
+    endButton?.click();
+    expect(api.endCurrent).toHaveBeenCalledOnce();
+    expect(fixture.componentInstance.report()?.shiftEnd).toBe(endedReport.shiftEnd);
+  });
 });
