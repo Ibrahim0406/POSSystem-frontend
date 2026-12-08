@@ -6,6 +6,7 @@ import {
   catchError,
   distinctUntilChanged,
   finalize,
+  forkJoin,
   interval,
   map,
   of,
@@ -40,6 +41,7 @@ export class ShiftSummary {
   readonly starting = signal(false);
   readonly canStartShift = signal(false);
   readonly error = signal('');
+  readonly personalShiftError = signal('');
   readonly actionError = signal('');
   readonly date = toDate;
   readonly cashier = computed(
@@ -49,7 +51,13 @@ export class ShiftSummary {
     if (this.isBranchManager()) {
       if (this.loading()) return 'Loading…';
       const count = this.branchReports().length;
-      return `${count} active cashier shift${count === 1 ? '' : 's'}`;
+      const report = this.report();
+      const personalStatus = report
+        ? report.shiftEnd
+          ? 'Your shift completed'
+          : 'Your shift in progress'
+        : 'No personal shift';
+      return `${personalStatus} · ${count} active cashier shift${count === 1 ? '' : 's'}`;
     }
 
     const report = this.report();
@@ -106,6 +114,7 @@ export class ShiftSummary {
         this.branchReports.set([]);
         this.canStartShift.set(false);
         this.error.set('');
+        this.personalShiftError.set('');
         this.actionError.set('');
         this.starting.set(false);
         this.ending.set(false);
@@ -120,32 +129,11 @@ export class ShiftSummary {
     this.report.set(null);
     this.canStartShift.set(false);
     this.branchReports.set([]);
+    this.personalShiftError.set('');
     const scope = this.auth.scopeKey();
 
     if (this.isBranchManager()) {
-      this.api
-        .getCurrentBranchActive()
-        .pipe(finalize(() => this.loading.set(false)))
-        .subscribe({
-          next: (reports) => {
-            if (scope !== this.auth.scopeKey()) return;
-            this.branchReports.set(
-              [...reports].sort(
-                (a, b) => this.timestamp(b.shiftStart) - this.timestamp(a.shiftStart),
-              ),
-            );
-          },
-          error: (error: unknown) => {
-            if (scope !== this.auth.scopeKey()) return;
-            this.branchReports.set([]);
-            this.error.set(
-              apiErrorMessage(
-                error,
-                'Unable to load active cashier shifts for this branch. Check that the backend endpoint is available and try again.',
-              ),
-            );
-          },
-        });
+      this.loadBranchManagerShifts(scope);
       return;
     }
 
@@ -234,6 +222,88 @@ export class ShiftSummary {
       });
   }
 
+  private loadBranchManagerShifts(scope: string): void {
+    let personalShiftError = '';
+    let currentRequestFailed = false;
+    let historyRequestFailed = false;
+    let branchRequestError = '';
+    const cashierId = this.auth.user()?.id;
+    const latestReport = cashierId
+      ? this.api.getByCashier(cashierId).pipe(
+          map(
+            (reports) =>
+              [...reports].sort(
+                (a, b) => this.timestamp(b.shiftStart) - this.timestamp(a.shiftStart),
+              )[0] ?? null,
+          ),
+          catchError((error: unknown) => {
+            if (error instanceof HttpErrorResponse && error.status === 404) return of(null);
+            historyRequestFailed = true;
+            personalShiftError = apiErrorMessage(
+              error,
+              'Unable to load your shift history. Check that the backend allows Branch Managers to access their own shift report.',
+            );
+            return of(null);
+          }),
+        )
+      : of(null);
+
+    const currentReport = this.api.getCurrent().pipe(
+      catchError((error: unknown) => {
+        if (error instanceof HttpErrorResponse && error.status === 404) return latestReport;
+        currentRequestFailed = true;
+        personalShiftError = apiErrorMessage(
+          error,
+          'Unable to load your current shift. Check that the backend allows Branch Managers to access their own shift report.',
+        );
+        return latestReport;
+      }),
+    );
+
+    forkJoin({
+      branchReports: this.api.getCurrentBranchActive().pipe(
+        catchError((error: unknown) => {
+          branchRequestError = apiErrorMessage(
+            error,
+            'Unable to load active cashier shifts for this branch. Check that the backend endpoint is available and try again.',
+          );
+          return of([] as ShiftReport[]);
+        }),
+      ),
+      report: currentReport,
+    })
+      .pipe(
+        finalize(() => {
+          if (scope === this.auth.scopeKey()) this.loading.set(false);
+        }),
+      )
+      .subscribe({
+        next: ({ branchReports, report }) => {
+          if (scope !== this.auth.scopeKey()) return;
+          this.branchReports.set(
+            [...branchReports].sort(
+              (a, b) => this.timestamp(b.shiftStart) - this.timestamp(a.shiftStart),
+            ),
+          );
+          this.report.set(report);
+          this.error.set(branchRequestError);
+          this.personalShiftError.set(personalShiftError);
+          this.canStartShift.set(
+            !currentRequestFailed && !historyRequestFailed && report == null,
+          );
+        },
+        error: (error: unknown) => {
+          if (scope !== this.auth.scopeKey()) return;
+          this.branchReports.set([]);
+          this.report.set(null);
+          this.canStartShift.set(false);
+          this.error.set(
+            apiErrorMessage(error, 'Unable to load shift information. Please try again.'),
+          );
+        },
+      });
+  }
+
   printSummary() {
     this.document.defaultView?.print();
   }
@@ -257,7 +327,7 @@ export class ShiftSummary {
         next: (endedReport) => {
           if (scope !== this.auth.scopeKey()) return;
           this.report.set(endedReport);
-          this.canStartShift.set(true);
+          this.canStartShift.set(!this.isBranchManager());
         },
         error: (error: unknown) => {
           if (scope !== this.auth.scopeKey()) return;

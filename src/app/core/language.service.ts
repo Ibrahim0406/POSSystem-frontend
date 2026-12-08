@@ -466,6 +466,13 @@ const BOSNIAN: Record<string, string> = {
   'In progress': 'U toku',
   'Current summaries for active cashier shifts in your branch.':
     'Trenutni pregledi aktivnih smjena blagajnika u vašoj poslovnici.',
+  'Your shift and active cashier reports in your branch.':
+    'Vaša smjena i aktivni izvještaji blagajnika u vašoj poslovnici.',
+  'Your shift': 'Vaša smjena',
+  'Your shift completed': 'Vaša smjena je završena',
+  'Your shift in progress': 'Vaša smjena je u toku',
+  'No personal shift': 'Nema lične smjene',
+  'You have not started your shift yet.': 'Još niste započeli svoju smjenu.',
   'Sales, payment and transaction overview for this shift.':
     'Pregled prodaje, plaćanja i transakcija za ovu smjenu.',
   'Refresh shifts': 'Osvježi smjene',
@@ -477,6 +484,7 @@ const BOSNIAN: Record<string, string> = {
   'ACTIVE CASHIER SHIFT': 'AKTIVNA SMJENA BLAGAJNIKA',
   'SHIFT DETAILS': 'DETALJI SMJENE',
   'Shift information': 'Informacije o smjeni',
+  'Shift completed': 'Smjena je završena',
   'Shift start': 'Početak smjene',
   'Shift status': 'Status smjene',
   'Shift duration': 'Trajanje smjene',

@@ -32,8 +32,9 @@ export class CustomerDetail {
   error = signal('');
   editing = signal(false);
   expanded = signal<Set<number>>(new Set());
-  canManageCustomer = computed(
-    () => this.auth.canAccessCustomers() && this.auth.role() !== 'BRANCH_CASHIER',
+  canEditCustomer = computed(() => this.auth.canAccessCustomers());
+  canDeleteCustomer = computed(
+    () => this.canEditCustomer() && this.auth.role() !== 'BRANCH_CASHIER',
   );
 
   spendPerPoint = SPEND_PER_POINT;
@@ -94,13 +95,13 @@ export class CustomerDetail {
   }
 
   onSaved(c: Customer) {
-    if (!this.canManageCustomer()) return;
+    if (!this.canEditCustomer()) return;
     this.customer.set(c);
     this.editing.set(false);
   }
 
   remove() {
-    if (!this.canManageCustomer()) return;
+    if (!this.canDeleteCustomer()) return;
     const c = this.customer();
     if (!c?.id || !confirm(`Delete customer "${c.fullName}"?`)) return;
     const scope = this.auth.scopeKey();

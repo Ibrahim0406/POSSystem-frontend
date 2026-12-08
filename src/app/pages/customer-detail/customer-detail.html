@@ -17,9 +17,13 @@
         }
       </div>
     </div>
-    @if (canManageCustomer()) {
+    @if (canEditCustomer()) {
       <div class="btns">
         <button hlmBtn variant="outline" (click)="editing.set(true)">{{ 'Edit' | t }}</button>
+      </div>
+    }
+    @if (canDeleteCustomer()) {
+      <div class="btns">
         <button hlmBtn variant="destructive" (click)="remove()">{{ 'Delete' | t }}</button>
       </div>
     }
@@ -95,7 +99,7 @@
     </div>
   }
 
-  @if (editing() && canManageCustomer()) {
+  @if (editing() && canEditCustomer()) {
     <app-customer-form
       [customer]="c"
 

@@ -6,7 +6,7 @@
       <p class="subheading">
         {{
           isBranchManager()
-            ? 'Current summaries for active cashier shifts in your branch.'
+            ? 'Your shift and active cashier reports in your branch.'
             : 'Sales, payment and transaction overview for this shift.'
           | t
         }}
@@ -25,7 +25,30 @@
         >
           {{ (loading() ? 'Refreshing…' : 'Refresh shifts') | t }}
         </button>
-        @if (branchReports().length) {
+        @if (report() && !report()?.shiftEnd) {
+          <button
+            hlmBtn
+            size="lg"
+            class="summary-action"
+            variant="destructive"
+            [disabled]="ending() || loading()"
+            (click)="endShift()"
+          >
+            {{ (ending() ? 'Ending shift…' : 'End shift') | t }}
+          </button>
+        } @else if (canStartShift()) {
+          <button
+            hlmBtn
+            size="lg"
+            class="summary-action"
+            variant="default"
+            [disabled]="starting() || loading()"
+            (click)="startShift()"
+          >
+            {{ (starting() ? 'Starting shift…' : 'Start shift') | t }}
+          </button>
+        }
+        @if (branchReports().length || report()) {
           <button
             hlmBtn
             size="lg"
@@ -76,6 +99,47 @@
   </header>
 
   @if (isBranchManager()) {
+    @if (actionError()) {
+      <p class="demo-notice" role="alert">{{ actionError() | t }}</p>
+    }
+    @if (personalShiftError()) {
+      <p class="demo-notice" role="alert">
+        {{ personalShiftError() | t }}
+        <button hlmBtn variant="outline" type="button" (click)="load()">{{ 'Try again' | t }}</button>
+      </p>
+    }
+    @if (report(); as ownShift) {
+      <section class="panel shift-information personal-shift">
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow">{{ 'SHIFT DETAILS' | t }}</p>
+            <h2>{{ 'Your shift' | t }}</h2>
+          </div>
+          <span class="role-tag">
+            {{ (ownShift.shiftEnd ? 'Shift completed' : 'In progress') | t }}
+          </span>
+        </div>
+        <dl class="shift-times">
+          <div>
+            <dt>{{ 'Shift start' | t }}</dt>
+            <dd>{{ date(ownShift.shiftStart) | date: 'MMM d, y, h:mm a' }}</dd>
+          </div>
+          <div>
+            <dt>{{ 'Shift end' | t }}</dt>
+            @if (ownShift.shiftEnd) {
+              <dd>{{ date(ownShift.shiftEnd) | date: 'MMM d, y, h:mm a' }}</dd>
+            } @else {
+              <dd>{{ 'In progress' | t }}</dd>
+            }
+          </div>
+        </dl>
+        <div class="duration-row">
+          <span>{{ 'Shift duration' | t }}</span><strong>{{ shiftDuration(ownShift) }}</strong>
+        </div>
+      </section>
+    } @else if (!loading() && canStartShift()) {
+      <p class="demo-notice">{{ 'You have not started your shift yet.' | t }}</p>
+    }
     @if (loading() && branchReports().length === 0) {
       <p class="demo-notice" role="status">{{ 'Loading cashier shifts…' | t }}</p>
     } @else if (error()) {
