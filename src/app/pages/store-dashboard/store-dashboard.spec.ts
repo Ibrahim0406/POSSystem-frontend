@@ -226,6 +226,57 @@ describe('StoreDashboard', () => {
     expect(dashboard.actionError()).toContain('Branch Managers and Branch Cashiers');
   });
 
+  it('lets Store Admins edit and deactivate Store Manager accounts', async () => {
+    const employee = {
+      id: 8,
+      fullName: 'Manager',
+      email: 'manager@example.com',
+      role: 'ROLE_STORE_MANAGER' as const,
+      status: 'ACTIVE' as const,
+    };
+    const api = {
+      getStoreForAdmin: () => of({ id: 7, brand: 'Store', status: 'ACTIVE' as const }),
+      getBranches: () => of([]),
+      getProducts: () => of([]),
+      getCategories: () => of([]),
+      getStoreEmployees: () => of([employee]),
+      updateEmployee: vi.fn(() => of({ ...employee, status: 'DISABLED' as const })),
+    };
+
+    TestBed.configureTestingModule({
+      imports: [StoreDashboard],
+      providers: [
+        {
+          provide: AuthService,
+          useValue: {
+            user: () => ({ id: 1, fullName: 'Owner', storeId: 7 }),
+            role: computed(() => 'STORE_ADMIN'),
+            scopeKey: () => '1:ROLE_STORE_ADMIN:7',
+          },
+        },
+        { provide: StoreOperationsService, useValue: api },
+      ],
+    });
+
+    const fixture = TestBed.createComponent(StoreDashboard);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const dashboard = fixture.componentInstance;
+
+    expect(dashboard.canEditEmployee(employee)).toBe(true);
+    dashboard.editEmployee(employee);
+    expect(dashboard.employeeEditing()).toEqual(employee);
+    expect(dashboard.employeeRolesForEdit()).toContain('ROLE_STORE_MANAGER');
+
+    vi.spyOn(window, 'confirm').mockReturnValue(true);
+    dashboard.toggleEmployeeStatus(employee);
+
+    expect(api.updateEmployee).toHaveBeenCalledWith(
+      employee.id,
+      expect.objectContaining({ role: 'ROLE_STORE_MANAGER', status: 'DISABLED' }),
+    );
+  });
+
   it('clears tenant data and reports access denied when an operation returns 403', async () => {
     const user = signal({
       id: 1,
