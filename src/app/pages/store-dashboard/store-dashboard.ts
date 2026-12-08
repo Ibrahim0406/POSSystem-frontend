@@ -529,7 +529,7 @@ export class StoreDashboard {
 
   canEditEmployee(employee: StoreEmployee): boolean {
     if (employee.role === 'ROLE_STORE_ADMIN') return false;
-    if (employee.role === 'ROLE_STORE_MANAGER') return false;
+    if (employee.role === 'ROLE_STORE_MANAGER') return this.isStoreAdmin();
     if (this.isBranchManager()) {
       return (
         employee.role === 'ROLE_BRANCH_CASHIER' && employee.branchId === this.auth.user()?.branchId
