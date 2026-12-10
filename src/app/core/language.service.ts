@@ -518,6 +518,25 @@ const BOSNIAN: Record<string, string> = {
   'Prodavnica je blokirana': 'Store blocked',
   'Pristup POS funkcijama za ovu prodavnicu je blokiran. Obratite se administratoru platforme za dodatne informacije.':
     'Access to POS features for this store has been blocked. Contact the platform administrator for more information.',
+  'My profile': 'Moj profil',
+  'ACCOUNT SETTINGS': 'POSTAVKE RAČUNA',
+  'Manage your personal information and account details.':
+    'Upravljajte ličnim podacima i detaljima svog računa.',
+  'Personal information': 'Lični podaci',
+  'Update the details associated with your account.': 'Ažurirajte podatke povezane sa svojim računom.',
+  'Loading profile…': 'Učitavanje profila…',
+  'Email cannot be changed here.': 'Email adresu nije moguće promijeniti ovdje.',
+  'Profile saved.': 'Profil je sačuvan.',
+  'Save profile': 'Sačuvaj profil',
+  'Manage the details for your store.': 'Upravljajte podacima svoje prodavnice.',
+  'Store details saved.': 'Podaci prodavnice su sačuvani.',
+  'Save store details': 'Sačuvaj podatke prodavnice',
+  'Unable to load your profile. Try again.': 'Nije moguće učitati profil. Pokušajte ponovo.',
+  'Unable to save your profile. Try again.': 'Nije moguće sačuvati profil. Pokušajte ponovo.',
+  'Unable to load your store details. Try again.':
+    'Nije moguće učitati podatke prodavnice. Pokušajte ponovo.',
+  'Unable to save your store details. Try again.':
+    'Nije moguće sačuvati podatke prodavnice. Pokušajte ponovo.',
   'Odjavi se': 'Sign out',
 };
 const ENGLISH = Object.fromEntries(

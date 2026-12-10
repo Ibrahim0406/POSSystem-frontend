@@ -122,6 +122,31 @@ describe('AuthService', () => {
     expect(localStorage.getItem('cms_refresh_token')).toBe('pending-refresh-token');
   });
 
+  it('updates the cached user name after a profile change without changing account scope', () => {
+    auth.login('owner@example.com', 'password').subscribe();
+    http.expectOne('/auth/signin').flush({
+      jwt: 'profile-token',
+      user: {
+        id: 8,
+        fullName: 'Old Name',
+        email: 'owner@example.com',
+        role: 'STORE_ADMIN',
+        storeId: 3,
+      },
+    });
+
+    auth.updateCurrentUserName('New Name');
+
+    expect(auth.user()).toEqual({
+      id: 8,
+      fullName: 'New Name',
+      email: 'owner@example.com',
+      role: 'STORE_ADMIN',
+      storeId: 3,
+    });
+    expect(JSON.parse(localStorage.getItem('cms_user') ?? '{}').fullName).toBe('New Name');
+  });
+
   it('routes a blocked tenant account to the store status page', () => {
     auth.login('blocked@example.com', 'password').subscribe();
     http.expectOne('/auth/signin').flush({

@@ -81,6 +81,14 @@
                 </a>
               }
             }
+            <a
+              hlmDropdownMenuItem
+              routerLink="/profile"
+              routerLinkActive="current"
+              [routerLinkActiveOptions]="{ exact: true }"
+            >
+              {{ 'My profile' | t }}
+            </a>
             <div hlmDropdownMenuSeparator></div>
             <button hlmDropdownMenuItem (click)="auth.logout()">
               {{ 'Sign out' | t }}
