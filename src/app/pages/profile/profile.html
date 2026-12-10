@@ -1,0 +1,249 @@
+<main class="profile-page">
+  <header class="page-heading">
+    <span class="eyebrow">{{ 'ACCOUNT SETTINGS' | t }}</span>
+    <h1>{{ 'My profile' | t }}</h1>
+    <p>{{ 'Manage your personal information and account details.' | t }}</p>
+  </header>
+
+  <div class="profile-sections">
+    <hlm-card class="profile-card">
+      <hlm-card-header>
+        <h2 hlmCardTitle>{{ 'Personal information' | t }}</h2>
+        <p hlmCardDescription>{{ 'Update the details associated with your account.' | t }}</p>
+      </hlm-card-header>
+      <div hlmCardContent>
+        @if (profileLoading() && !profileLoaded()) {
+          <p class="loading-message" role="status">{{ 'Loading profile…' | t }}</p>
+        } @else if (!profileLoaded()) {
+          <div class="form-error" role="alert">{{ profileError() | t }}</div>
+          <button hlmBtn type="button" variant="outline" (click)="loadProfile()">
+            {{ 'Try again' | t }}
+          </button>
+        } @else {
+          @if (profileError()) {
+            <div class="form-error" role="alert">{{ profileError() | t }}</div>
+          }
+          @if (profileSuccess()) {
+            <div class="form-success" role="status">{{ profileSuccess() | t }}</div>
+          }
+
+          <form [formGroup]="profileForm" (ngSubmit)="saveProfile()" novalidate>
+            <div class="fields-grid">
+              <div class="field">
+                <label hlmLabel for="profile-full-name">{{ 'Full name' | t }}</label>
+                <input
+                  id="profile-full-name"
+                  type="text"
+                  hlmInput
+                  formControlName="fullName"
+                  autocomplete="name"
+                  maxlength="255"
+                  required
+                  [attr.aria-invalid]="!!fieldError('profile', 'fullName')"
+                  [attr.aria-describedby]="
+                    fieldError('profile', 'fullName') ? 'profile-full-name-error' : null
+                  "
+                />
+                @if (fieldError('profile', 'fullName'); as error) {
+                  <span id="profile-full-name-error" class="field-error">{{ error | t }}</span>
+                }
+              </div>
+
+              <div class="field">
+                <label hlmLabel for="profile-email">{{ 'Email' | t }}</label>
+                <input
+                  id="profile-email"
+                  type="email"
+                  hlmInput
+                  [value]="profileEmail()"
+                  autocomplete="email"
+                  readonly
+                />
+                <span class="field-hint">{{ 'Email cannot be changed here.' | t }}</span>
+              </div>
+
+              <div class="field">
+                <label hlmLabel for="profile-phone">{{ 'Phone' | t }}</label>
+                <input
+                  id="profile-phone"
+                  type="tel"
+                  hlmInput
+                  formControlName="phone"
+                  autocomplete="tel"
+                  maxlength="255"
+                  [attr.aria-invalid]="!!fieldError('profile', 'phone')"
+                  [attr.aria-describedby]="
+                    fieldError('profile', 'phone') ? 'profile-phone-error' : null
+                  "
+                />
+                @if (fieldError('profile', 'phone'); as error) {
+                  <span id="profile-phone-error" class="field-error">{{ error | t }}</span>
+                }
+              </div>
+            </div>
+
+            <div class="form-actions">
+              <button hlmBtn type="submit" [disabled]="profileSaving()">
+                {{ (profileSaving() ? 'Saving…' : 'Save profile') | t }}
+              </button>
+            </div>
+          </form>
+        }
+      </div>
+    </hlm-card>
+
+    @if (isStoreAdmin()) {
+      <hlm-card class="profile-card">
+        <hlm-card-header>
+          <h2 hlmCardTitle>{{ 'Store details' | t }}</h2>
+          <p hlmCardDescription>{{ 'Manage the details for your store.' | t }}</p>
+        </hlm-card-header>
+        <div hlmCardContent>
+          @if (storeLoading() && !storeLoaded()) {
+            <p class="loading-message" role="status">{{ 'Loading store details…' | t }}</p>
+          } @else if (!storeLoaded()) {
+            <div class="form-error" role="alert">{{ storeError() | t }}</div>
+            <button hlmBtn type="button" variant="outline" (click)="loadStore()">
+              {{ 'Try again' | t }}
+            </button>
+          } @else {
+            @if (storeError()) {
+              <div class="form-error" role="alert">{{ storeError() | t }}</div>
+            }
+            @if (storeSuccess()) {
+              <div class="form-success" role="status">{{ storeSuccess() | t }}</div>
+            }
+
+            <form [formGroup]="storeForm" (ngSubmit)="saveStore()" novalidate>
+              <div class="fields-grid">
+                <div class="field">
+                  <label hlmLabel for="store-brand">{{ 'Store name' | t }}</label>
+                  <input
+                    id="store-brand"
+                    type="text"
+                    hlmInput
+                    formControlName="brand"
+                    autocomplete="organization"
+                    maxlength="255"
+                    required
+                    [attr.aria-invalid]="!!fieldError('store', 'brand')"
+                    [attr.aria-describedby]="
+                      fieldError('store', 'brand') ? 'store-brand-error' : null
+                    "
+                  />
+                  @if (fieldError('store', 'brand'); as error) {
+                    <span id="store-brand-error" class="field-error">{{ error | t }}</span>
+                  }
+                </div>
+
+                <div class="field">
+                  <label hlmLabel for="store-type">{{ 'Store type' | t }}</label>
+                  <input
+                    id="store-type"
+                    type="text"
+                    hlmInput
+                    formControlName="storeType"
+                    maxlength="255"
+                    [attr.aria-invalid]="!!fieldError('store', 'storeType')"
+                    [attr.aria-describedby]="
+                      fieldError('store', 'storeType') ? 'store-type-error' : null
+                    "
+                  />
+                  @if (fieldError('store', 'storeType'); as error) {
+                    <span id="store-type-error" class="field-error">{{ error | t }}</span>
+                  }
+                </div>
+
+                <div class="field field-full">
+                  <label hlmLabel for="store-description">{{ 'Store description' | t }}</label>
+                  <textarea
+                    id="store-description"
+                    hlmInput
+                    formControlName="description"
+                    maxlength="255"
+                    rows="3"
+                    [attr.aria-invalid]="!!fieldError('store', 'description')"
+                    [attr.aria-describedby]="
+                      fieldError('store', 'description') ? 'store-description-error' : null
+                    "
+                  ></textarea>
+                  @if (fieldError('store', 'description'); as error) {
+                    <span id="store-description-error" class="field-error">{{ error | t }}</span>
+                  }
+                </div>
+
+                <div class="field field-full" formGroupName="contact">
+                  <h3>{{ 'Store contact details' | t }}</h3>
+                  <div class="fields-grid nested-grid">
+                    <div class="field">
+                      <label hlmLabel for="store-address">{{ 'Address' | t }}</label>
+                      <input
+                        id="store-address"
+                        type="text"
+                        hlmInput
+                        formControlName="address"
+                        autocomplete="street-address"
+                        maxlength="255"
+                        [attr.aria-invalid]="!!fieldError('store', 'contact.address')"
+                        [attr.aria-describedby]="
+                          fieldError('store', 'contact.address') ? 'store-address-error' : null
+                        "
+                      />
+                      @if (fieldError('store', 'contact.address'); as error) {
+                        <span id="store-address-error" class="field-error">{{ error | t }}</span>
+                      }
+                    </div>
+
+                    <div class="field">
+                      <label hlmLabel for="store-phone">{{ 'Store phone' | t }}</label>
+                      <input
+                        id="store-phone"
+                        type="tel"
+                        hlmInput
+                        formControlName="phone"
+                        autocomplete="tel"
+                        maxlength="255"
+                        [attr.aria-invalid]="!!fieldError('store', 'contact.phone')"
+                        [attr.aria-describedby]="
+                          fieldError('store', 'contact.phone') ? 'store-phone-error' : null
+                        "
+                      />
+                      @if (fieldError('store', 'contact.phone'); as error) {
+                        <span id="store-phone-error" class="field-error">{{ error | t }}</span>
+                      }
+                    </div>
+
+                    <div class="field">
+                      <label hlmLabel for="store-email">{{ 'Store email' | t }}</label>
+                      <input
+                        id="store-email"
+                        type="email"
+                        hlmInput
+                        formControlName="email"
+                        autocomplete="email"
+                        maxlength="255"
+                        [attr.aria-invalid]="!!fieldError('store', 'contact.email')"
+                        [attr.aria-describedby]="
+                          fieldError('store', 'contact.email') ? 'store-email-error' : null
+                        "
+                      />
+                      @if (fieldError('store', 'contact.email'); as error) {
+                        <span id="store-email-error" class="field-error">{{ error | t }}</span>
+                      }
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="form-actions">
+                <button hlmBtn type="submit" [disabled]="storeSaving()">
+                  {{ (storeSaving() ? 'Saving…' : 'Save store details') | t }}
+                </button>
+              </div>
+            </form>
+          }
+        </div>
+      </hlm-card>
+    }
+  </div>
+</main>

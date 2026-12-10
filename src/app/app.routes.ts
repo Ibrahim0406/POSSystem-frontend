@@ -46,6 +46,11 @@ export const routes: Routes = [
       import('./pages/store-dashboard/store-dashboard').then((module) => module.StoreDashboard),
     canActivate: [authGuard, storeDashboardGuard],
   },
+  {
+    path: 'profile',
+    loadComponent: () => import('./pages/profile/profile').then((module) => module.Profile),
+    canActivate: [authGuard],
+  },
   { path: 'account-access', component: AccountAccess, canActivate: [authGuard] },
   {
     path: 'shift-summary',

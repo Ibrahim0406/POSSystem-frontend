@@ -184,6 +184,15 @@ export class AuthService {
     });
   }
 
+  updateCurrentUserName(fullName: string): void {
+    const user = this._user();
+    if (!user) return;
+
+    const updatedUser = { ...user, fullName };
+    this._user.set(updatedUser);
+    this.setItem(USER_KEY, JSON.stringify(updatedUser));
+  }
+
   logout() {
     const refreshToken = this.getItem(REFRESH_TOKEN_KEY);
     if (!refreshToken) {
