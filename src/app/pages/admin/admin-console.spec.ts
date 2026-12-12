@@ -3,6 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { of } from 'rxjs';
 import { AdminService } from '../../core/admin.service';
 import { AuthService } from '../../core/auth.service';
+import { LanguageService } from '../../core/language.service';
 import { AdminConsole } from './admin-console';
 
 describe('AdminConsole permissions UI', () => {
@@ -51,6 +52,10 @@ describe('AdminConsole permissions UI', () => {
     }).compileComponents();
   });
 
+  afterEach(() => {
+    TestBed.inject(LanguageService).setLanguage('en');
+  });
+
   it('does not offer store or branch creation to platform admins', () => {
     const fixture = TestBed.createComponent(AdminConsole);
     fixture.componentInstance.selectSection('stores');
@@ -60,6 +65,36 @@ describe('AdminConsole permissions UI', () => {
     expect(text).not.toContain('Add store');
     expect(text).not.toContain('Add branch');
     expect(text).toContain('Branches');
+  });
+
+  it('translates dashboard status and role labels to Bosnian', () => {
+    const fixture = TestBed.createComponent(AdminConsole);
+    fixture.componentInstance.dashboard.set({
+      stores: 4,
+      storesByStatus: { ACTIVE: 1, SUSPENDED: 1, BLOCKED: 1, PENDING: 1 },
+      users: 5,
+      usersByRole: {
+        ROLE_ADMIN: 1,
+        ROLE_STORE_ADMIN: 1,
+        ROLE_STORE_MANAGER: 1,
+        ROLE_BRANCH_MANAGER: 1,
+        ROLE_BRANCH_CASHIER: 1,
+      },
+      openSupportReports: 0,
+    });
+    TestBed.inject(LanguageService).setLanguage('bs');
+    fixture.detectChanges();
+
+    const text = fixture.nativeElement.textContent as string;
+    expect(text).toContain('Aktivne');
+    expect(text).toContain('Suspendovane');
+    expect(text).toContain('Blokirane');
+    expect(text).toContain('Na čekanju');
+    expect(text).toContain('Administrator');
+    expect(text).toContain('Administrator prodavnice');
+    expect(text).toContain('Menadžer prodavnice');
+    expect(text).toContain('Menadžer poslovnice');
+    expect(text).toContain('Blagajnik poslovnice');
   });
 
   it('shows existing user roles without controls to change them', () => {
