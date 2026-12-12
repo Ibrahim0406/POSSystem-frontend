@@ -238,7 +238,7 @@
                     <strong>{{ branch.name }}</strong>
                     <span>{{ branch.address || '—' }}</span>
                     <span>{{ branch.phoneNumber || branch.email || '—' }}</span>
-                    <span>{{ branch.openTime }}–{{ branch.closeTime }}</span>
+                    <span>{{ timeInput(branch.openTime) }}–{{ timeInput(branch.closeTime) }}</span>
                   </div>
                 }
               }

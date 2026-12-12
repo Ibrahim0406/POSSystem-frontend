@@ -606,6 +606,10 @@ export class AdminConsole {
     return Object.entries(values ?? {}).map(([label, count]) => ({ label, count }));
   }
 
+  timeInput(value: string | null | undefined): string {
+    return value?.slice(0, 5) ?? '';
+  }
+
   label(value: string) {
     return value
       .replace(/^ROLE_/, '')
